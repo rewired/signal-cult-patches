@@ -36,3 +36,19 @@ Run `python demo.py <plugin-root> <output-directory>` to generate portable and p
 - [Pulses](https://library.vcvrack.com/Fundamental/Pulses), [Unity](https://library.vcvrack.com/Fundamental/Unity), [SEQ-3](https://library.vcvrack.com/Fundamental/SEQ3), [Merge](https://library.vcvrack.com/Fundamental/Merge), [ADSR](https://library.vcvrack.com/Fundamental/ADSR)
 - [Sum](https://library.vcvrack.com/Fundamental/Sum), [VC Mixer](https://library.vcvrack.com/Fundamental/VCMixer), [VCA](https://library.vcvrack.com/Fundamental/VCA)
 - [Glue](https://library.vcvrack.com/Stoermelder-P1/Glue), [Goto](https://library.vcvrack.com/Stoermelder-P1/Goto), [Cable Colour Key](https://library.vcvrack.com/Inklen-CableColourKey/CableColourKey)
+
+## Slip Current
+
+Append `--slip` to the generator command for a second interpretation of the same eight bars. RUN and RST work as above. Listen through a full loop. The bass motor advances the optical pickup and sets the timing of the bright accents, so their position depends on the path through the harmony.
+
+| Shortcut | What to listen for |
+|---|---|
+| Shift+1 | RUN starts all four banks. RST re-aligns shafts and clock. |
+| Shift+2 | Close voicings keep a common chord reference across the stereo field. |
+| Shift+3 | The three rows set brake pressure, inertia and reverse direction. |
+| Shift+6 | Brake drum uses a two-period dynamo with four optical bars. The last eighth applies a hard brake. Adding inertia on earlier steps briefly pulls the pitch down. |
+| Shift+7 | Freewheel disconnects for the last 32% of each bar. Its left-hand chord drifts below the right-hand reference. The bass shaft phase moves its receiver. |
+| Shift+8 | Backspin uses brush impulses on eighths 2, 5 and 7. The last two push in reverse. ENERGY opens its level in both mixers. Its signed RPM changes the right chord pulse width. |
+| Shift+9 | Compare the left and right balances. The right motor blends in a fifth (12 bars against 8 magnetic periods) according to the energy of the coasting chord. |
+
+To hear the mechanical timing, watch the **128 rev** envelope. The bass INDEX fires it every 128 shaft turns and briefly favors the optical octave on Backspin. Reduce BRAKE Influence on Brake drum to zero, restart and compare where those accents fall.

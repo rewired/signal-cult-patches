@@ -5,7 +5,8 @@ from pathlib import Path
 
 root = Path(sys.argv[1]).resolve()
 output = Path(sys.argv[2]).resolve()
-name = "Still Current"
+slip = "--slip" in sys.argv[3:]
+name = "Slip Current" if slip else "Still Current"
 output.mkdir(parents=True, exist_ok=True)
 version = json.loads((root / "plugin.json").read_bytes())["version"]
 colors = ["#f3374b", "#ffb437", "#00b56e", "#3695ef", "#e548d0", "#343438",
@@ -45,7 +46,7 @@ add(8200, "Inklen-CableColourKey", "CableColourKey", 0, 0, 3,
     data=dict(theme=3, keyMappings=list(range(49, 58)) + [48], cableColors=colors))
 add(1, "Fundamental", "Pulses", 14, 0, 8, "Run gates", yellow, {9: 1})
 add(2, "ImpromptuModular", "Clocked", 22, 0, 20, "94 BPM", yellow,
-    {0: 94, 1: -5, 2: 2, 8: .51, 9: .82, 10: .35, 6: .055, 12: 0, 13: 0},
+    {0: 94, 1: -5, 2: 2, 8: .51, 9: .68 if slip else .82, 10: .35, 6: .055, 12: 0, 13: 0},
     dict(panelTheme=2, panelContrast=220.0, running=False, displayDelayNoteMode=True,
          bpmDetectionMode=False, resetOnStartStop=3, ppqn=4, resetClockOutputsHigh=False,
          momentaryRunInput=False, forceCvOnBpmOut=False, bpmInputScale=1.0, bpmInputOffset=0.0,
@@ -95,7 +96,15 @@ def volts(notes):
 
 sequence(20, 48, 0, "Close voicings", [volts(row) for row in zip(*chords)], 1)
 sequence(21, 70, 0, "Root / answer", [volts(bass), volts(answer), motion], 1)
-sequence(22, 92, 0, "Afterbeat", [[0, 0, -1, 0, 0, 0, -1, 0],
+if slip:
+    # Brake pressure, not pitch bends. The last row reverses the answering motor.
+    sequence(22, 92, 0, "Brake / clutch / REV", [
+        [0, 0, 0, 1.2, 0, 0, 0, 7.5],
+        [0, 0, 5, 0, 0, 3, 0, 0],
+        [0, 0, 0, 0, 10, 10, 10, 0],
+    ], 2, "01001010")
+else:
+    sequence(22, 92, 0, "Afterbeat", [[0, 0, -1, 0, 0, 0, -1, 0],
          [8, 1, 2, 5, 3, 1, 6, 1]], 2, "01010010")
 add(23, "Fundamental", "Merge", 114, 0, 5, "Pad", yellow)
 for i in range(3):
@@ -105,6 +114,12 @@ for i, (role, env, src, port) in enumerate([
     ("Swell", [.46, .52, .78, .54], 2, 1),
     ("Reply", [.22, .39, .13, .45], 22, 0),
 ]):
+    if slip:
+        role, env, src, port = [
+            ("Drive", [.20, .35, .59, .38], 2, 2),
+            ("Lift", [.33, .61, .83, .67], 2, 1),
+            ("128 rev", [.25, .6, .05, .56], 40, 8),
+        ][i]
     add(31+i, "Fundamental", "ADSR", 119+9*i, 0, 9, role, cyan, env)
     wire(src, port, 31+i, 4, timing)
 
@@ -119,27 +134,59 @@ for i, (text, fine, inertia, flux, shape, blend, width, body) in enumerate([
     params = {0: 0, 1: fine, 2: 92, 3: inertia, 4: 0, 7: 88, 8: 0 if i==0 else 2,
               9: 2, 10: flux, 11: shape, 12: blend, 13: body, 28: 3, 30: 0,
               31: 0, 32: 2.8, 34: 16, 36: width, 38: 0}
-    if i in (1, 2):
+    if slip:
+        text = ["Brake drum", "Freewheel", "Fixed fifth", "Backspin"][i]
+        if i == 0:
+            # 2 periods, so at D2 the shaft itself turns 36.7 times per second.
+            params.update({2: 77, 3: 26, 7: 67, 8: 3, 9: 15, 12: 27, 13: 19,
+                           17: .56, 20: .91, 28: 0, 30: 5, 34: 4, 36: 33})
+            wire(22, 1, mid, 6, cv)
+            wire(22, 2, mid, 3, cv)
+        elif i == 1:
+            # The winding is disconnected during the last 32% of each bar.
+            params.update({2: 52, 3: 46, 4: 5, 7: 33, 8: 5, 9: 21, 12: 38, 13: 12,
+                           28: 2, 30: 3, 31: 2, 34: 8, 39: .18})
+            wire(40, 6, mid, 21, cv)
+        elif i == 2:
+            # Keep the magnetic chord tuned. The 12-bar optical track adds a fifth.
+            params.update({3: 23, 8: 4, 9: 12, 12: 8, 13: 6, 26: .32, 28: 2,
+                           32: 1.2, 34: 12, 36: 42, 37: -.27})
+            wire(41, 7, mid, 12, cv)
+            wire(43, 5, mid, 20, cv)
+        else:
+            # Pulse the brushes and leave the shaft free to coast between impulses.
+            params.update({2: 33, 3: 47, 4: 10, 7: 54, 8: 8, 9: 39, 12: 23,
+                           13: 29, 26: .49, 28: 2, 30: 1, 31: 2, 32: 1.7, 34: 16,
+                           36: 32, 39: .09})
+            wire(22, 3, mid, 17, timing)
+            wire(33, 0, mid, 12, cv)
+            wire(40, 5, mid, 21, cv)
+    elif i in (1, 2):
         params[37] = .21 if i == 1 else -.18
         wire(21, 3, mid, 20, cv)
-    if i == 3:
+    if not slip and i == 3:
         params[14] = 1
         wire(22, 1, mid, 0, pitch)
-    if i == 0:
+    if not slip and i == 0:
         params[26] = .27
         wire(22, 2, mid, 12, cv)
     add(mid, "SignalCult", "Rotor", 30*i, 1, 30, text, peach, params)
     wire(23 if i in (1, 2) else 21, [1, 0, 0, 2][i], mid, 14, pitch)
-    wire(1, 10, mid, 15, timing)
+    run = {1: (2, 1), 3: (22, 0)}.get(i, (1, 10)) if slip else (1, 10)
+    wire(*run, mid, 15, timing)
     wire(12, 0, mid, 16, timing)
 for i in range(2):
     add(51+i, "Fundamental", "Sum", 120+3*i, 1, 3, "LR"[i], peach)
     wire(41+i, 4, 51+i, 0, audio)
     add(61+i, "Fundamental", "VCMixer", 126+9*i, 1, 9, ["Left", "Right"][i], peach,
-        [.86, .86, .53, .24, .38 if i==0 else .44])
+        [.83, .82, .54, .22, .43 if i == 0 else .51] if slip else
+        [.86, .86, .53, .24, .38 if i == 0 else .44])
     for j, source in enumerate([40, 51+i, 52-i, 43]):
         wire(source, 4 if j in (0, 3) else 0, 61+i, 1+j, audio)
-        wire([31, 32, 32, 33][j], 0, 61+i, 5+j, cv)
+        if slip and j == 3:
+            wire(43, 7, 61+i, 5+j, cv)
+        else:
+            wire([31, 32, 32, 33][j], 0, 61+i, 5+j, cv)
     wire(61+i, 0, 9, 2+3*i, audio)
     wire(9, i, 15, i, audio)
 add(9, "Fundamental", "VCA", 146, 0, 5, "Mute", peach, [1, 1])
