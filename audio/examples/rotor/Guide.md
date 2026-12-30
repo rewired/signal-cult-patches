@@ -106,7 +106,7 @@ Right-click the master or open POLES. Under Gearbox, change Motor turns to 8 to 
 
 ## Night Drive VIS
 
-The centered rotor title uses the Signal Cult dark-panel SVG and the lowercase Oxanium SemiBold outlines. The shader embeds both, so Rack needs no separate title asset. 
+The centered rotor title uses the Signal Cult dark-panel SVG and the lowercase Oxanium SemiBold outlines. The shader embeds both, so Rack needs no separate title asset.
 
 
 
