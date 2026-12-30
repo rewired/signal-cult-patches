@@ -1,6 +1,7 @@
 """Build the Drift and signed-speed edition on the Countershaft chassis."""
 from pathlib import Path
 import json
+from math import log2
 import runpy
 import sys
 sys.dont_write_bytecode = True
@@ -14,7 +15,7 @@ modules, cables, labels = (base[k] for k in ('modules','cables','labels'))
 add, wire, versions = (base[k] for k in ('add','wire','versions'))
 audio, cv, timing, pitch, yellow, peach = (base[k] for k in ('audio','cv','timing','pitch','yellow','peach'))
 versions["NYSTHI"] = "2.4.23"
-removed = {20,21,22,25,26,33,621,*range(110,123)}
+removed = {20,21,22,24,25,26,33,621,*range(110,123)}
 modules[:] = [m for m in modules if m['id'] not in removed]
 labels[:] = [l for l in labels if l['moduleId'] not in removed]
 cables[:] = [c for c in cables if not {c['inputModuleId'],c['outputModuleId']} & removed
@@ -35,7 +36,7 @@ def role(mid, name, hp):
     l.update(text=name,width=width,x=(hp*15-width)/2.)
 
 # Pinned chromatic notes. Lead, bass, three suspended chord voices,
-# signed drive commands, a short reverse pickup and its pitch.
+# signed drive commands, reply articulation and shaft pitch.
 lead = [
     [74,0,69,72,0,77,76,0], [74,0,0,65,69,0,72,69],
     [74,0,69,72,0,79,77,76], [0,72,74,0,69,0,65,0],
@@ -51,9 +52,18 @@ chords=[(53,57,64),(53,57,62),(52,55,62),(53,58,62),
 tracks=[sum(lead,[]),sum(bass,[])]
 for j in range(3):
     tracks.append([c[j] if n in (0,3,6) else 0 for c in chords for n in range(8)])
+# Tune the motor one eighth before each answer, keeping the attack clean.
+reply = [
+    {4:69,7:65}, {1:62,5:65},
+    {4:67,7:64}, {0:62,3:70,5:69,7:67},
+    {1:65,4:69,7:74}, {1:72,4:67,7:64},
+    {1:69,2:69,5:65}, {1:64,4:73,7:69}]
+hits = {8*b+n:v for b,bar in enumerate(reply) for n,v in bar.items()}
+shaft = []
+for i in range(64):
+    shaft.append(hits.get((i+1)%64,shaft[-1] if shaft else hits[63]))
 tracks += [[84 if i//8 in (3,6,7) else 60 for i in range(64)],
-           [60 if i==60 else 0 for i in range(64)],
-           [67 if i<32 else 69 for i in range(64)]]
+           [60 if i in hits else 0 for i in range(64)], shaft]
 settings={0:0,5:216,6:0,7:12}
 grid=[]
 for k,notes in enumerate(tracks):
@@ -64,6 +74,8 @@ for k,notes in enumerate(tracks):
         length=([12,7,5,8,7,10,6,5] if not k else [9,6,5,6,5,6,8,4])[i%8]
         if k in (2,3,4):
             length=13 if i%8==0 else 8
+        if k==6:
+            length=5 if i%8!=7 else 8
         vel=[99,74,78,96,82,89,80,74][i%8]
         row.append((128+note-60) | (vel<<12) | (length<<23) if note else 1)
     grid.append(row+[0]*64+[-1]*8)
@@ -74,9 +86,13 @@ wire(12,0,130,1,timing)
 wire(1,10,130,19,timing)
 for i in range(3):
     wire(130,8+4*i,23,i,pitch)
-for mid,x in [(23,169),(24,174),(70,179),(71,182),(72,185)]:
+for mid,x in [(23,169),(70,183),(71,186),(72,189)]:
     ms[mid]['pos'][0]=x
-role(24,'Flick',5)
+add(136,"Fundamental","ADSR",174,0,9,"Reply pulse",yellow,[.16,.41,.26,.38])
+role(43,'Reply',30)
+role(93,'Reply gear',10)
+role(86,'Reply disc',16)
+ms[601]['data']['tileNames'][4]='REPLY'
 role(40,'Low pulse',30)
 role(41,'Hook',30)
 role(42,'Afterglow',30)
@@ -89,10 +105,11 @@ role(85,'Chord disc',16)
 for mid,s,port in [(40,130,4),(41,130,0),(42,23,0),(43,130,28)]:
     wire(s,port,mid,14,pitch)
     wire(12,0,mid,16,timing)
-    wire(24 if mid==43 else 1,4 if mid==43 else 10,mid,15,timing)
+    wire(1,10,mid,15,timing)
     wire(130,20,mid,17,cv)
 wire(130,20,2,17,cv)
-wire(130,25,24,1,timing)
+wire(130,25,136,4,timing)
+wire(136,0,43,20,cv)
 # No phase saw at the IR input. Continuous envelopes sweep the optics.
 wire(31,0,41,21,cv)
 wire(32,0,42,20,cv)
@@ -100,18 +117,23 @@ params(2,{3:81})
 params(602,{1:.81})
 params(40,{2:58,3:29,4:2,5:0,7:90,17:0,12:20})
 params(41,{2:48,3:34,4:2,5:0,7:94,28:3,30:0,31:0,39:.035,12:39,10:63,11:59,9:5})
-params(42,{2:55,3:39,4:2,5:0,7:86,37:-.13,12:29,26:0})
-params(43,{26:0,37:0})
+params(42,{2:55,3:39,4:2,5:0,7:86,15:.06,37:-.13,12:29,26:0})
+# A bipolar 5 V sine moves the 200-cent Fine range by +/-6 cents.
+add(137,"Fundamental","LFO",157,2,9,"Chord sway",yellow,{0:0,2:log2(5.2)})
+wire(12,0,137,2,timing)
+wire(137,0,42,1,cv)
+params(43,{1:0,2:65,3:28,4:1,5:0,7:94,8:1,9:7,10:51,11:43,12:53,
+           26:0,30:0,31:0,34:8,36:22,37:.24})
 for mid,gate,env in [(31,5,[.145,.43,.68,.38]),(32,1,[.19,.47,.52,.45])]:
     params(mid,dict(enumerate(env)))
     wire(130,gate,mid,4,timing)
 add(131,"Fundamental","ADSR",202,1,9,"Chord tail",yellow,[.37,.51,.51,.58])
 wire(130,9,131,4,timing)
 for i in range(2):
-    params(61+i,{1:.94,2:.72,3:.36,4:.16})
-    for j,(s,port,env) in enumerate([(40,4,31),(51,0,32),(52,0,131),(43,4,43)]):
+    params(61+i,{1:.94,2:.72,3:.36,4:[.21,.24][i]})
+    for j,(s,port,env) in enumerate([(40,4,31),(51,0,32),(52,0,131),(43,4,136)]):
         wire(s,port,61+i,j+1,audio)
-        wire(env,7 if env==43 else 0,61+i,j+5,cv)
+        wire(env,0,61+i,j+5,cv)
     add(132+i,"Fundamental","Delay",139+9*i,2,9,['Left echo','Right echo'][i],peach,
         [.632 if i==0 else .675,.29,.43,.15 if i==0 else .225])
     wire(61+i,0,132+i,4,audio)
