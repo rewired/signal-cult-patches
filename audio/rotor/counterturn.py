@@ -8,7 +8,7 @@ root = Path(sys.argv[1]).resolve()
 output = Path(sys.argv[2]).resolve()
 visual = "--visual" in sys.argv[3:]
 master = visual or "--master" in sys.argv[3:]
-name = "Night Drive" if visual else "Handwheel" if master else "Counterturn"
+name = "Night Drive VIS" if visual else "Handwheel" if master else "Counterturn"
 output.mkdir(parents=True, exist_ok=True)
 version = json.loads((root / "plugin.json").read_bytes())["version"]
 colors = ["#f3374b", "#ffb437", "#00b56e", "#3695ef", "#e548d0", "#343438",
@@ -286,14 +286,25 @@ if visual:
     add(80, "SignalCult", "Monitor", 10, 0, 24, "Five shafts")
     add(83, "SignalCult", "FormatMaster", 0, 2, 18, "Frame format")
     shader = Path(__file__).with_name("night-drive.glsl").read_text("utf8")
+    # Keep the original /128 motion of the four audio motors.
+    for module in modules:
+        x, y = module["pos"]
+        if y == 1:
+            module["pos"][0] += 10 * min(4, x // 30)
+    for n, role in enumerate(["Bass", "Float", "Fifth", "Brush"]):
+        add(90+n, "SignalCult", "RotorGearbox", 30+40*n, 1, 10,
+            role+" gear", yellow, [128, 1])
     add(81, "SignalCult", "ShaderRite", 18, 2, 24, "Night Drive", cyan,
-        [.5]*8 + [1.] + [1.]*5 + [.5]*3, dict(name=name, imageCode=shader))
-    add(82, "SignalCult", "ShaderRiteCV", 42, 2, 16, "Speed / energy", cyan,
-        [.5]*2 + [0.]*6 + [.5]*2 + [1.]*5 + [0.])
-    for bank, tap in enumerate([6, 5, 7]):
-        for n, motor in enumerate([2, 40, 41, 42, 43]):
-            k = 5*bank+n
-            wire(motor, tap, 81 if k < 8 else 82, 4+k if k < 8 else k-8, cv)
+        [0.]*8 + [1.] + [1.]*8, dict(name=name, imageCode=shader))
+    for n, role in enumerate(["Master", "Bass", "Float", "Fifth", "Brush"]):
+        bank = [81, 82, 84, 85, 86][n]
+        if n:
+            add(bank, "SignalCult", "ShaderRiteCV", 26+16*n, 2, 16,
+                role+" disc", cyan, [0.]*8 + [1.]*8)
+        add(100+n, "Fundamental", "Split", 106+5*n, 2, 5, role, yellow)
+        wire(79 if not n else 89+n, 0, 100+n, 0, cv)
+        for k in range(8):
+            wire(100+n, k, bank, k if n else 4+k, cv)
     wire(12, 0, 81, 13, timing)
     wire(81, 0, 80, 0, video)
 add(621, "Stoermelder-P1", "Goto", 7, 0, 3,

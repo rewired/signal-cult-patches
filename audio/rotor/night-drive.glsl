@@ -1,5 +1,5 @@
-// Night Drive | Shader Rite + one CV expander
-// P1..5 phase, P6..10 signed speed, P11..15 energy. No wall clock.
+// Night Drive VIS | one eight-channel gearbox VIS bank per disc.
+// PHASE, RPM, ENERGY, BARS, WIDTH, ANGLE, GAP, POLES. All 0..10 V.
 const float turn = 6.28318530718;
 float disc(float d, float r, float aa) {
     return 1.0 - smoothstep(r-aa, r+aa, d);
@@ -12,9 +12,15 @@ vec3 wheel(vec3 bg, vec2 p, float radius, int id, vec3 tint) {
     float d = length(p);
     if (d > 1.28) return bg;
     float aa = 1.1 / (iResolution.y * radius);
-    float phase = iParam[id];
-    float rpm = 2.0*iParam[5+id]-1.0;
-    float fuel = sqrt(max(iParam[10+id], 0.0));
+    int k = id*8;
+    float phase = iParam[k];
+    float rpm = 2.0*iParam[k+1]-1.0;
+    float fuel = sqrt(max(iParam[k+2], 0.0));
+    float bars = max(1.0,floor(iParam[k+3]*64.0+.5));
+    float duty = iParam[k+4];
+    float receiver = iParam[k+5]-.5;
+    float gap = iParam[k+6];
+    float poles = floor(iParam[k+7]*64.0+.5);
     float a = atan(p.x,p.y+0.00001)/turn;
     float v = fract(a-phase+.5)-.5;
     float trail = fract((phase-a)*(rpm < 0.0 ? -1.0 : 1.0));
@@ -29,10 +35,19 @@ vec3 wheel(vec3 bg, vec2 p, float radius, int id, vec3 tint) {
     c += tint * band(d,.836,.016,aa) * (.08 + .9*disc(abs(a),.5*abs(rpm),aa));
     c += tint * (.2+hot) * exp(-trail*8.0) * band(d,.675,.075,aa);
     c += steel * (.07+.18*shine) * disc(d,.56,aa);
-    float teeth = abs(fract(v*(id==0?8.0:12.0)+.5)-.5);
-    c += mix(steel,tint,.45) * (.19+.49*fuel) * band(d,.435,.109,aa)
-       * disc(teeth,.19,aa*4.0);
-    c += tint * band(d,.54,.33,aa) * disc(abs(v)*max(d,.2)*turn,.016,aa);
+    // Optical sectors use the same zero at twelve o'clock as the panel.
+    float sector = abs(fract(v*bars+.5)-.5);
+    float edge = aa*bars/(turn*max(.24,d));
+    float detail = smoothstep(.5,2.,min(duty,1.-duty)/edge);
+    float ink = mix(duty,disc(sector,.5*duty,edge),detail);
+    vec3 paint = mix(mix(steel,tint,.28),tint,disc(abs(v)*bars,.5,edge));
+    c += paint * (.43+.52*fuel) * band(d,.435,.145,aa) * ink;
+    float pole = abs(fract(v*poles+.5)-.5);
+    c += steel * .52 * band(d,.235,.018,aa) * disc(pole,.20,aa*poles/.15/turn);
+    // The sensor sits outside the disc. Its distance follows the IR gap.
+    float ir = abs(fract(a-receiver+.5)-.5)*turn*d;
+    float height = d-(.955+.12*gap);
+    c += tint * disc(ir,clamp(height*.68,0.,.068),aa)*band(height,.05,.05,aa);
     c += tint * band(d,.265,.014,aa) * (.4+fuel);
     c += tint * (.13+fuel) * exp(-8.0*d);
     c += steel * (.55+.42*shine) * disc(d,.096,aa);

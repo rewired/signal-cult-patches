@@ -104,11 +104,11 @@ Right-click the master or open POLES. Under Gearbox, change Motor turns to 8 to 
 | Shift+8 | Backspin |
 | Shift+9 | Left pickup mix |
 
-## Night Drive
+## Night Drive VIS
 
 Run `python counterturn.py <plugin-root> <output-directory> --visual` with the combined development build containing rotor and gearbox. Use the same dependencies as Handwheel. [Shader Rite](https://docs.signal-cult.works/video/#ShaderRite), [Shader Rite CV](https://docs.signal-cult.works/video/#ShaderRiteCV), [Format Master](https://docs.signal-cult.works/video/#FormatMaster) and [Monitor](https://docs.signal-cult.works/video/#Monitor) are included in Signal Cult. The shader is embedded. The separate [GLSL source](night-drive.glsl) is for editing.
 
-Press Shift+1 and start RUN. The central red disc follows the master. From the upper left in reading order the smaller discs follow Brake drum, Freewheel, Fixed fifth and Backspin. Each bright pointer follows geared PHASE, the outer arc measures absolute RPM and the trail changes direction with rotation. ENERGY lights the spokes. The chord motors show channel one. The graphic follows the motor signals even when the audio is muted. For a larger view, use the monitor window.
+Press Shift+1 and start RUN. The central red disc follows the master. From the upper left in reading order the smaller discs follow Brake drum, Freewheel, Fixed fifth and Backspin. Each bright pointer follows geared PHASE, the outer arc measures absolute RPM and the trail changes direction with rotation. ENERGY lights the spokes. All five discs follow the voice selected on each rotor. BARS and WIDTH set the optical pattern, the small inner marks show POLES and the triangle shows receiver ANGLE and GAP. The graphic follows the motor signals even when the audio is muted. For a larger view, use the monitor window.
 
 The master sends two INDEX pulses per beat. With 16 TURNS and 1 CYCLE, 188 pulses per minute gives 94 BPM. Try shifting to 12 turns while the motor runs, then back to 16. For a subtle automatic shift, patch the bass PHASE to TURNS and raise its ring to +2%. The other input controls CYCLES. Unplug the CV or center the ring to restore manual control.
 
@@ -127,4 +127,17 @@ Backspin receives one short kick on the eighth bar. SCRATCH sets its contributio
 | Shift+9 | Left pickup mix |
 | Shift+0 | Housing sum |
 
-For a custom Shader Rite patch, route the five motors in the order master, bass, Freewheel, Fixed fifth and Backspin. Use P1–5 for PHASE (50% base, +100% Influence), P6–10 for RPM (50%, +50%) and P11–15 for ENERGY (0%, +100%). Place Shader Rite CV directly to the right for P9–16.
+Each motor has its own gearbox. Leave the four audio gearboxes at 1:128 to keep the original geared motion. Connect each VIS output to [VCV Split](https://library.vcvrack.com/Fundamental/Split) and its first eight outputs to one bank. Set every base to 0% and Influence to +100%. Use Shader Rite for the master and four adjacent Shader Rite CV expanders for bass, Freewheel, Fixed fifth and Backspin in that order. Each bank carries eight unipolar signals at 0–10 V. Choose the same VOICE on rotor that you want to see in the monitor.
+
+| Channel | Value | Scale |
+|---|---|---|
+| 1 | Geared phase | One turn |
+| 2 | Shaft speed | −7500 to +7500 RPM |
+| 3 | Energy | Same as ENERGY |
+| 4 | Bars | 10 V for 64 |
+| 5 | Width | 10 V for 100% |
+| 6 | IR angle | −180° to +180° |
+| 7 | Gap | 0.5 to 5 mm |
+| 8 | Poles | 10 V for 64 |
+
+Try changing the master from 2 to 6 bars. The red disc should show six sectors. Narrow WIDTH, then move ANGLE to turn the sensor without shifting the pattern. VIS follows CV changes as well.
