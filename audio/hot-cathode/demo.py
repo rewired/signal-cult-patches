@@ -5,8 +5,9 @@ import sys
 from pathlib import Path
 
 root = Path(sys.argv[1]).resolve()
-compare = "--ab" in sys.argv[2:]
-name = "Hot Cathode - Twin Sweep" + (" AB" if compare else "")
+types = "--tubes" in sys.argv[2:]
+compare = "--ab" in sys.argv[2:] or types
+name = "Hot Cathode - Twin Sweep" + (" - 6P1 vs ECC83" if types else " AB" if compare else "")
 output = root / "build/hot-cathode"
 output.mkdir(parents=True, exist_ok=True)
 version = json.loads((root / "plugin.json").read_bytes())["version"]
@@ -63,20 +64,26 @@ if compare:
     controls["tileOrders"][3] = 3
     for channel in range(2):
         maps[12 + channel].update(moduleId=41 + channel, paramId=0)
-    transport["params"].append(dict(id=3, value=0.0))
+    transport["params"].append(dict(id=3, value=float(types)))
 
 add(12, "Fundamental", "Unity", 22, 0, 6, "Restart", yellow)
 add(30, "Fundamental", "LFO", 28, 0, 9, "Drive 11s", yellow, {0: 0, 2: -math.log2(11)})
 add(33, "Fundamental", "VCA", 37, 0, 5, "Sweep", yellow, [1, 0])
 add(13, "Fundamental", "VCO", 42, 0, 9, "Sin / Tri", peach)
 if compare:
-    add(16, "SignalCult", "HotCathode", 51, 0, 30, "A - Original", peach,
-        {0: .34, 1: 2.5/3.3, 6: .49, 12: 0})
-    add(17, "SignalCult", "HotCathode", 81, 0, 30, "B - Calibrated", peach,
-        {0: .34, 1: 2.244660519/3.3, 6: .49, 12: 1})
+    if types:
+        add(16, "SignalCult", "HotCathode", 51, 0, 30, "A - 6P1", peach,
+            {0: .34, 1: 2.244660519/3.3, 6: .49, 12: 1, 13: 0})
+        add(17, "SignalCult", "HotCathode", 81, 0, 30, "B - ECC83", peach,
+            {0: .34, 1: .675, 2: 1, 3: 2/3, 6: .49, 12: 1, 13: 1})
+    else:
+        add(16, "SignalCult", "HotCathode", 51, 0, 30, "A - Original", peach,
+            {0: .34, 1: 2.5/3.3, 6: .49, 12: 0})
+        add(17, "SignalCult", "HotCathode", 81, 0, 30, "B - Calibrated", peach,
+            {0: .34, 1: 2.244660519/3.3, 6: .49, 12: 1})
     for channel in range(2):
         add(41 + channel, "Fundamental", "Fade", 111 + channel * 3, 0, 3,
-            "LR"[channel], peach, [0, 0], dict(panLaw=0))
+            "LR"[channel], peach, [float(types), 0], dict(panLaw=0))
 else:
     add(16, "SignalCult", "HotCathode", 51, 0, 30, "Twin sweep", peach, {0: .34, 6: .49})
 end = 117 if compare else 81

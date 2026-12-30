@@ -30,6 +30,18 @@ There is no automatic loudness compensation. To compare a particular
 drive setting, set both DRIVE Influence rings to zero and match LEVEL
 by ear. The Circuit menu identifies the transfer used on each panel.
 
+## Twin Sweep — 6P1 vs ECC83
+
+Use `--tubes` to generate the tube comparison with the same RUN, RST
+and A / B controls. It opens stopped with B selected. Shift+1 jumps to
+transport. Shift+6 selects the view of A (calibrated 6P1 at 12 V).
+Shift+7 selects B (ECC83 at 250 V, −1.30 V bias and 100 kΩ load).
+Both sections receive the same Sin / Tri pair and Drive 11s modulation.
+Turn A / B fully left or right to isolate each type. Intermediate positions
+blend both. Adjust LEVEL to match loudness if needed. The GLUE labels
+describe the initial patch. Right-click a module and choose Tube type
+to change it independently of the label.
+
 ## Dependencies
 
 - [Signal Cult](https://docs.signal-cult.works/audio/) development build
