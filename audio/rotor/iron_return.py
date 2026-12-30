@@ -18,7 +18,8 @@ removed = {20,21,22,24,25,26,33,621,*range(110,123)}
 modules[:] = [m for m in modules if m['id'] not in removed]
 labels[:] = [l for l in labels if l['moduleId'] not in removed]
 cables[:] = [c for c in cables if not {c['inputModuleId'],c['outputModuleId']} & removed
-             and c['inputModuleId'] not in [23,40,41,42,43,61,62,73,74]]
+             and c['inputModuleId'] not in [23,40,41,42,43,52,61,62,73,74]
+             and c['outputModuleId'] != 71]
 for i, cable in enumerate(cables):
     cable["id"] = 1000+i
 ms = {m['id']:m for m in modules}
@@ -83,8 +84,8 @@ add(130,"SignalCult","Drift",101,0,68,"Hook / bass / harmony / direction",yellow
 wire(4,0,130,0,timing)
 wire(12,0,130,1,timing)
 wire(1,10,130,19,timing)
-for i in range(3):
-    wire(130,8+4*i,23,i,pitch)
+for i in range(6):
+    wire(130,8+4*(i%3),23,i,pitch)
 for mid,x in [(23,169),(70,183),(71,186),(72,189)]:
     ms[mid]['pos'][0]=x
 add(136,"Fundamental","ADSR",174,0,9,"Reply pulse",yellow,[.16,.41,.26,.38])
@@ -117,11 +118,27 @@ params(602,{1:.81})
 params(40,{2:58,3:29,4:2,5:0,7:90,17:0,12:20})
 params(41,{2:48,3:34,4:2,5:0,7:94,28:3,30:0,31:0,39:.035,12:39,10:63,11:59,9:5})
 params(42,{2:55,3:39,4:2,5:0,7:86,15:.061,37:-.13,12:29,26:0})
-# Master gearbox SIN follows the shaft. ENERGY restores tuning at rest.
+# Voices 1–3 and 4–6 share the score but follow SIN and COS respectively.
 add(138,"Fundamental","VCA",157,2,5,"Sway",yellow,[1,1])
-wire(79,1,138,2,cv)
-wire(2,7,138,1,cv)
-wire(138,0,42,1,cv)
+add(139,"Fundamental","Merge",162,2,5,"L/R CV",yellow)
+add(140,"Fundamental","Split",167,2,5,"Voices",peach)
+wire(139,0,42,1,cv)
+wire(42,4,140,0,audio)
+ms[52]['model']='Mixer'
+ms[52]['pos']=[172,2]
+role(52,'L',3)
+add(141,"Fundamental","Mixer",175,2,3,"R",peach)
+for side,bus in enumerate((52,141)):
+    wire(79,1+side,138,2+3*side,cv)
+    wire(2,7,138,1+3*side,cv)
+    for note in range(3):
+        lane=3*side+note
+        wire(138,side,139,lane,cv)
+        wire(140,lane,bus,note,audio)
+# Average the two sets of housings on the common BODY bus.
+add(142,"Fundamental","8vert",178,2,8,"Pad body",peach,[.5])
+wire(71,0,142,0,audio)
+wire(142,0,72,4,audio)
 params(43,{1:0,2:65,3:28,4:1,5:0,7:94,8:1,9:7,10:51,11:43,12:53,
            26:0,30:0,31:0,34:8,36:22,37:.24})
 for mid,gate,env in [(31,5,[.145,.43,.68,.38]),(32,1,[.19,.47,.52,.45])]:
@@ -131,7 +148,7 @@ add(131,"Fundamental","ADSR",202,1,9,"Chord tail",yellow,[.37,.51,.51,.58])
 wire(130,9,131,4,timing)
 for i in range(2):
     params(61+i,{1:.94,2:.72,3:.36,4:[.21,.24][i]})
-    for j,(s,port,env) in enumerate([(40,4,31),(51,0,32),(52,0,131),(43,4,136)]):
+    for j,(s,port,env) in enumerate([(40,4,31),(51,0,32),((52,141)[i],0,131),(43,4,136)]):
         wire(s,port,61+i,j+1,audio)
         wire(env,0,61+i,j+5,cv)
     add(132+i,"Fundamental","Delay",139+9*i,2,9,['Left echo','Right echo'][i],peach,
