@@ -1,4 +1,4 @@
-"""Build the Nixie 147 listening test. Pass the plugin checkout as the first argument."""
+"""Build the Cold Cathode 147 listening test. Pass the plugin checkout as the first argument."""
 import math
 import sys
 import json
@@ -7,7 +7,7 @@ from pathlib import Path
 root = Path(sys.argv[1]).resolve()
 stereo = "--stereo" in sys.argv[2:]
 sweep = stereo or "--glow" in sys.argv[2:]
-name = "Nixie 147 - Slow Glow" if sweep else "Nixie 147"
+name = "Cold Cathode 147 - Slow Glow" if sweep else "Cold Cathode 147"
 output = root / "build" / ("nixie147-glow" if sweep else "nixie147")
 if stereo:
     name += " Stereo"
