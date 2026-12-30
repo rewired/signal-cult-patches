@@ -52,3 +52,32 @@ Append `--slip` to the generator command for a second interpretation of the same
 | Shift+9 | Compare the left and right balances. The right motor blends in a fifth (12 bars against 8 magnetic periods) according to the energy of the coasting chord. |
 
 To hear the mechanical timing, watch the **128 rev** envelope. The bass INDEX fires it every 128 shaft turns and briefly favors the optical octave on Backspin. Reduce BRAKE Influence on Brake drum to zero, restart and compare where those accents fall.
+
+## Counterturn
+
+Run `python counterturn.py <plugin-root> <output-directory>` to generate both patches. Counterturn uses the same chord sequence as Still Current. It replaces Clocked with two rotor drives. Add [VCV Gates](https://library.vcvrack.com/Fundamental/Gates) and [VCV MIX](https://library.vcvrack.com/Fundamental/Mixer) to the dependencies above. Impromptu is not required.
+
+Press RUN once. Both drives start under their own power. Each INDEX output emits a short pulse every 128 shaft revolutions. There is no fixed BPM. Listen for the varying distance between chord changes and the occasional double attack when the motors cross their index marks close together.
+
+- A advances the sequence that sets B's speed, the clutch on the bass and the direction of Backspin.
+- B advances the chord and bass sequences. The third row of the bass sequence sets A's speed.
+- The bass contributes a third INDEX pulse to the accent train. Gates stretches the incoming pulses to 95 ms for Backspin. Its LOAD starts at 27.5%. Try reducing it to hear the short scratch stretch into a longer glide.
+- RUN and RST initialize the patch. RST also returns the shafts and sequences to their starting positions. If you hold BRAKE on either drive its partner keeps turning. Release BRAKE to rejoin.
+
+### Motor mix
+
+The BODY knobs on all six rotors are at zero. Leave them there to avoid doubling the motor sound. The dedicated BODY outputs remain active, including the two drives. Both three-voice banks are summed separately before all six signals enter a mono mixer. Its result is added equally to both stereo channels before the RUN mute.
+
+Use the two PatchMaster knobs below RST. BODY starts at 10% and DRY at 83%. BODY sets the common housing level and DRY sets the stereo pickup level. Turn DRY down to hear the motors alone or BODY down to hear the pickups alone. Begin with a low monitoring level before raising both.
+
+| Shortcut | Destination |
+|---|---|
+| Shift+1 | RUN, RST, BODY and DRY |
+| Shift+2 | A, impulse drive |
+| Shift+3 | B, harmony drive |
+| Shift+4 | B speed, clutch and direction sequence |
+| Shift+5 | Housing sum |
+| Shift+6 | Bass |
+| Shift+7 | Coasting chord |
+| Shift+8 | Backspin |
+| Shift+9 | Left pickup mix |
