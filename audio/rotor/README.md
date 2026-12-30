@@ -81,3 +81,25 @@ Use the two PatchMaster knobs below RST. BODY starts at 10% and DRY at 83%. BODY
 | Shift+7 | Coasting chord |
 | Shift+8 | Backspin |
 | Shift+9 | Left pickup mix |
+
+## Handwheel
+
+Run `python counterturn.py <plugin-root> <output-directory> --master` for the single-drive version. Use the same dependencies as Counterturn and a rotor build with Gearbox. A build without Gearbox will run this patch eight times too slowly.
+
+Start with RUN. The master runs in FREE mode. Its INDEX is the only periodic timing source. Each pulse advances the rhythm by one eighth note. The first step of that sequence clocks the two harmony lanes once every eight pulses. Stopping the transport mutes the clock while the motor coasts. RST restarts the motion and returns the sequences to step one.
+
+The DRIVE controls beside RUN set TEMPO (48–180 BPM unloaded), INERTIA, BRAKE and LOAD. The starting speed is 3,008 RPM, giving 94 BPM with one output cycle per 16 turns. Turn LOAD up to slow the shaft, then release it. Raise INERTIA to stretch the recovery. BRAKE can stop the clock completely. The master PHASE sawtooth sweeps the receiver angle on the left pad. The Backspin brush motor still uses 27.5% load. BODY and DRY control the five housings and four pickup banks independently.
+
+Right-click the master or open POLES. Under Gearbox, change Motor turns to 8 to double the pulse rate without changing the shaft speed. Restore 16 before trying other ratios. Output cycles is the numerator. For three events every two revolutions choose 3 cycles and 2 turns. Downstream sequencers can miss events at extreme speeds.
+
+| Shortcut | Destination |
+|---|---|
+| Shift+1 | RUN, RST, BODY, DRY and DRIVE |
+| Shift+2 | Master shaft |
+| Shift+3 | Close voicings |
+| Shift+4 | Rhythm, clutch and direction |
+| Shift+5 | Housing sum |
+| Shift+6 | Bass |
+| Shift+7 | Freewheel and its angle modulation |
+| Shift+8 | Backspin |
+| Shift+9 | Left pickup mix |

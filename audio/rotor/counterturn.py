@@ -6,7 +6,8 @@ from pathlib import Path
 
 root = Path(sys.argv[1]).resolve()
 output = Path(sys.argv[2]).resolve()
-name = "Counterturn"
+master = "--master" in sys.argv[3:]
+name = "Handwheel" if master else "Counterturn"
 output.mkdir(parents=True, exist_ok=True)
 version = json.loads((root / "plugin.json").read_bytes())["version"]
 colors = ["#f3374b", "#ffb437", "#00b56e", "#3695ef", "#e548d0", "#343438",
@@ -44,7 +45,7 @@ def wire(source, port, dest, jack, color):
 
 add(8200, "Inklen-CableColourKey", "CableColourKey", 0, 0, 3,
     data=dict(theme=3, keyMappings=list(range(49, 58)) + [48], cableColors=colors))
-add(1, "Fundamental", "Pulses", 14, 0, 8, "Run gates", yellow, {9: 1})
+add(1, "Fundamental", "Pulses", 18 if master else 14, 0, 8, "Run gates", yellow, {9: 1})
 maps = [dict(moduleId=-1, paramId=0, rangeMin=0.0, rangeMax=1.0) for _ in range(32)]
 for slot, param in [(0, 0), (4, 1)]:
     maps[slot].update(moduleId=1, paramId=param)
@@ -77,22 +78,57 @@ for slot, title, value, targets in [
     for j, (mid, param, scale) in enumerate(targets):
         maps[4*slot+j].update(moduleId=mid, paramId=param, rangeMax=scale)
 
-# Held RUN only supplies power. Each drive starts at a positive speed setting
-# even if the other drive is stalled. Neither one resets the other.
-for mid, role, x, inertia, model in [(2, "A - impulse", 22, 38, 0),
-                                     (3, "B - harmony", 52, 48, 3)]:
-    add(mid, "SignalCult", "Rotor", x, 0, 30, role, peach,
-        {0: 0, 2: 80, 3: inertia, 4: 0, 7: 43, 8: 2, 9: 15,
-         13: 0, 28: 0, 30: model, 31: 0, 34: 2})
-    wire(1, 10, mid, 15, timing)
-    wire(12, 0, mid, 16, timing)
+if master:
+    # Two INDEX events per beat. Compensate only for unloaded bearing
+    # friction. The FREE motor still responds to shaft load and braking.
+    def tempo_pitch(bpm):
+        speed = 16 * bpm / 30
+        force = 700 * .60 * (1 - .18 * speed / 125)
+        return log2((speed + 125 / force) * 2 / 261.625565)
 
-add(12, "Fundamental", "Unity", 82, 0, 6, "Reset", yellow)
+    lo, initial, hi = map(tempo_pitch, [48, 94, 180])
+    controls = [
+        ("TEMPO", 0, (initial-lo)/(hi-lo), (lo+5)/10, (hi+5)/10),
+        ("INERTIA", 3, .56, 0., 1.),
+        ("BRAKE", 6, 0., 0., .45),
+        ("LOAD", 5, 0., 0., .45),
+    ]
+    import copy
+    knobs = copy.deepcopy(panel["data"])
+    knobs["tileNames"][8] = "DRIVE"
+    knobs["maps"] = [dict(moduleId=-1, paramId=0, rangeMin=0., rangeMax=1.) for _ in range(32)]
+    for i, (title, param, value, low, high) in enumerate(controls):
+        knobs["tileNames"][i] = title
+        knobs["tileInfos"][i] = 162
+        knobs["maps"][4*i].update(moduleId=2, paramId=param, rangeMin=low, rangeMax=high)
+    add(602, "MindMeldModular", "PatchMaster", 14, 0, 4,
+        params=[v[2] for v in controls], data=knobs)
+    add(2, "SignalCult", "Rotor", 26, 0, 30, "Master shaft", peach,
+        {0: initial, 2: 60, 3: 56, 4: 0, 5: 0, 6: 0, 8: 0, 9: 12, 13: 0,
+         28: 0, 30: 0, 31: 1, 34: 2, 41: 16, 42: 1})
+    wire(1, 10, 2, 15, timing)
+    wire(12, 0, 2, 16, timing)
+    # A FREE shaft can coast after stop. Block its clock until the next reset.
+    add(4, "Fundamental", "VCA", 56, 0, 5, "Tick", yellow, [1, 0])
+    wire(1, 10, 4, 1, timing)
+    wire(2, 8, 4, 2, timing)
+else:
+    # Held RUN only supplies power. Each drive starts at a positive speed setting
+    # even if the other drive is stalled. Neither one resets the other.
+    for mid, role, x, inertia, model in [(2, "A - impulse", 22, 38, 0),
+                                         (3, "B - harmony", 52, 48, 3)]:
+        add(mid, "SignalCult", "Rotor", x, 0, 30, role, peach,
+            {0: 0, 2: 80, 3: inertia, 4: 0, 7: 43, 8: 2, 9: 15,
+             13: 0, 28: 0, 30: model, 31: 0, 34: 2})
+        wire(1, 10, mid, 15, timing)
+        wire(12, 0, mid, 16, timing)
+
+add(12, "Fundamental", "Unity", 61 if master else 82, 0, 6, "Reset", yellow)
 wire(1, 0, 12, 0, timing)
 wire(1, 1, 12, 1, timing)
 # Channel 2 combines shaft crossings. Only the falling/rising shapes
 # depend on gate duration. No rate generator is in the signal path.
-for j, mid in enumerate([2, 3, 40]):
+for j, mid in enumerate([] if master else [2, 3, 40]):
     wire(mid, 8, 12, 6+j, timing)
 
 
@@ -102,8 +138,8 @@ def sequence(mid, x, label, rows, driver):
         for j, v in enumerate(row):
             values[4 + i * 8 + j] = v
     add(mid, "Fundamental", "SEQ3", x, 0, 22, label, yellow, values,
-        dict(running=True, gates=[1]*8, clockPassthrough=True))
-    wire(driver, 8, mid, 1, timing)
+        dict(running=True, gates=([1, 0, 0, 0, 0, 0, 0, 0] if master and mid == 22 else [1]*8), clockPassthrough=True))
+    wire(driver, {4: 0, 22: 0}.get(driver, 8), mid, 1, timing)
     wire(12, 0, mid, 2, timing)
 
 
@@ -115,34 +151,47 @@ def shaft(rps):
     return [log2(2 * v / 261.625565) for v in rps]
 
 
-sequence(20, 88, "B - voicings", [volts(row) for row in zip(*chords)], 3)
-sequence(21, 110, "B - bass / reply / A", [
-    volts(bass), volts(answer), shaft([103, 116, 87, 109, 93, 120, 98, 111])], 3)
-sequence(22, 132, "A - B / clutch / REV", [
-    shaft([52, 66, 49, 56, 70, 47, 62, 51]),
-    [0, 0, 4, 0, 0, 3, 0, 0],
-    [0, 10, 10, 0, 10, 0, 0, 10]], 2)
-wire(21, 3, 2, 14, pitch)
-wire(22, 1, 3, 14, pitch)
+if master:
+    # The first step pulse repeats once per eight incoming INDEX edges.
+    sequence(22, 67, "Kick / clutch / REV", [
+        [0, 10, 0, 10, 0, 0, 10, 0],
+        [0, 0, 3, 0, 0, 2, 0, 0],
+        [0, 0, 0, 0, 10, 10, 10, 0]], 4)
+    sequence(20, 89, "Close voicings", [volts(row) for row in zip(*chords)], 22)
+    sequence(21, 111, "Bass / reply / glint", [
+        volts(bass), volts(answer), [1, 4, 3, 5, 2, 3, 6, 8]], 22)
+else:
+    sequence(20, 88, "B - voicings", [volts(row) for row in zip(*chords)], 3)
+    sequence(21, 110, "B - bass / reply / A", [
+        volts(bass), volts(answer), shaft([103, 116, 87, 109, 93, 120, 98, 111])], 3)
+    sequence(22, 132, "A - B / clutch / REV", [
+        shaft([52, 66, 49, 56, 70, 47, 62, 51]),
+        [0, 0, 4, 0, 0, 3, 0, 0],
+        [0, 10, 10, 0, 10, 0, 0, 10]], 2)
+    wire(21, 3, 2, 14, pitch)
+    wire(22, 1, 3, 14, pitch)
+
 add(23, "Fundamental", "Merge", 154, 0, 5, "Pad", yellow)
 for i in range(3):
     wire(20, i+1, 23, i, pitch)
 
 # A 1 ms INDEX pulse alone cannot spin up the brush rotor.
 add(24, "Fundamental", "Gates", 159, 0, 5, "Kick", yellow, {0: log2(.095)})
-wire(12, 2, 24, 1, timing)
+wire(*((22, 1) if master else (12, 2)), 24, 1, timing)
 add(25, "Fundamental", "Gates", 164, 0, 5, "Hold", yellow, {0: log2(1.52)})
 add(26, "Fundamental", "Unity", 169, 0, 6, "Lift", yellow)
 wire(12, 0, 26, 0, timing)
-wire(3, 8, 26, 1, timing)
+wire(*((22, 0) if master else (3, 8)), 26, 1, timing)
 wire(26, 0, 25, 1, timing)
 wire(12, 0, 26, 6, timing)
-wire(12, 2, 26, 7, timing)
+wire(*((4, 0) if master else (12, 2)), 26, 7, timing)
 for i, (role, env, src, port) in enumerate([
     ("Throb", [.19, .45, .53, .58], 26, 2),
     ("Swell", [.37, .62, .77, .70], 25, 4),
     ("Glint", [.25, .6, .05, .56], 40, 8),
 ]):
+    if master and i == 2:
+        src, port = 22, 0
     add(31+i, "Fundamental", "ADSR", 144+9*i, 1, 9, role, cyan, env)
     wire(src, port, 31+i, 4, timing)
 
@@ -162,12 +211,18 @@ for i, voice in enumerate(voices):
               8: wobble, 9: wear, 10: flux, 11: shape, 12: blend, 13: 0, 28: poles,
               30: model, 31: drive, 32: [2.8, 2.8, 1.2, 1.7][i], 34: bars, 36: width}
     params.update([{17: .56}, {39: .18}, {26: .32, 37: -.27}, {26: .49, 39: .09}][i])
+    if master and i == 3:
+        params[37] = .32
     add(mid, "SignalCult", "Rotor", 30*i, 1, 30, text, peach, params)
     wire(23 if i in (1, 2) else 21, [1, 0, 0, 2][i], mid, 14, pitch)
     wire(*[(1, 10), (25, 4), (1, 10), (24, 4)][i], mid, 15, timing)
     wire(12, 0, mid, 16, timing)
 wire(22, 2, 40, 3, cv)
-wire(40, 6, 41, 21, cv)
+if master:
+    wire(21, 3, 43, 20, cv)
+    wire(2, 6, 41, 21, cv)
+else:
+    wire(40, 6, 41, 21, cv)
 wire(41, 7, 42, 12, cv)
 wire(43, 5, 42, 20, cv)
 wire(22, 3, 43, 17, timing)
@@ -180,7 +235,8 @@ for i in range(2):
     wire(41+i, 3, 70+i, 0, audio)
 add(72, "Fundamental", "Mixer", 181, 0, 3, "M", peach, [.10])
 for j, (source, port) in enumerate([(2, 3), (3, 3), (40, 3), (70, 0), (71, 0), (43, 3)]):
-    wire(source, port, 72, j, audio)
+    if not master or source != 3:
+        wire(source, port, 72, j, audio)
 for i in range(2):
     add(51+i, "Fundamental", "Sum", 120+3*i, 1, 3, "LR"[i], peach)
     wire(41+i, 4, 51+i, 0, audio)
@@ -199,6 +255,13 @@ add(9, "Fundamental", "VCA", 177, 1, 5, "Mute", peach, [1, 1])
 out = add(15, "Core", "AudioInterface2", 182, 1, 5, "L + R", peach, [.33])
 add(620, "Stoermelder-P1", "Glue", 4, 0, 3, data=dict(labels=labels, cableLabels=[], skewLabels=False))
 targets = {1: 601, 2: 2, 3: 3, 4: 22, 5: 72, 6: 40, 7: 41, 8: 43, 9: 61}
+if master:
+    targets.update({2: 2, 3: 20})
+    for module in modules:
+        if module["id"] in (23, 24, 25, 26):
+            module["pos"][0] -= 21
+        if module["id"] in (70, 71, 72):
+            module["pos"][0] -= 21
 add(621, "Stoermelder-P1", "Goto", 7, 0, 3,
     data=dict(panelTheme=-1, ignoreZoom=False, smoothTransition=True, triggerMode=0, centerModule=1,
               jumpPoints=[dict(moduleIds=[targets[i]] if i in targets else [], zoom=float(-.05 if i == 2 else .35))
