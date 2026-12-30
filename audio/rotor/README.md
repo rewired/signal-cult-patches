@@ -162,3 +162,26 @@ The kick uses [VCO](https://library.vcvrack.com/Fundamental/VCO) with pitch deca
 | Shift+8 | Bass rotor |
 | Shift+9 | Pickup mix |
 | Shift+0 | Housing sum |
+
+## Iron Return
+
+Run `python -B iron_return.py <plugin-root> <output-directory>` with Python and NumPy to generate a personal and a device-neutral patch. The optional third argument sets the directory for the installed personal WAV. Copy the generated stereo file there before opening that copy. The drum loop is original and generated locally by `iron_loop.py`.
+
+This version uses [Drift](https://docs.signal-cult.works/audio/drift/) and [NYSTHI Simpliciter](https://library.vcvrack.com/NYSTHI/Simpliciter) with the five rotor and gearbox pairs. Keep **Iron Return.wav** with the patch. Simpliciter saves an absolute sample path. If you move the files to another computer, regenerate them there or reload the WAV in Simpliciter and save the local patch. Keep its negative CV option enabled.
+
+Press RUN. The master accelerates to 3456 RPM and the hook enters on the first INDEX pulse. Drift receives two pulses per quarter note. Its 64 steps contain eight bars at 108 BPM. Track 1 plays the hook, track 2 drives the bass, tracks 3–5 form the chords and track 6 commands reversals. Tracks 7–8 control the short brush accent. The bass envelope moves the IR receiver on the hook voice continuously. RST homes both the motor and the sampler and restarts the phrase.
+
+The sampler reads one stereo loop in either direction. A motor turn advances the playhead by 1/256 of the loop. The speed control uses a zero base, +1 octave and a CV gain of 5/9.216. The RPM output delivers ±4.608 V at ±3456 RPM. ENERGY fades the playback near rest. Raise BRAKE gradually to slow the whole kit, including its transients and room tails. Use DRUMS to set the level. The turquoise strip tracks the sampler ramp at Shader Rite P8, overriding the master pole lane. The graphic assumes two master poles and 1:16 gearing. The other discs retain all eight live values.
+
+| Shortcut | Destination |
+|---|---|
+| Shift+1 | Monitor, RUN, RST and performance controls |
+| Shift+2 | Drift melody and direction |
+| Shift+3 | Stereo drum playhead |
+| Shift+4 | Drum gain |
+| Shift+5 | Shader and playhead input |
+| Shift+6 | Master drive |
+| Shift+7 | Hook rotor |
+| Shift+8 | Bass rotor |
+| Shift+9 | Pickup mix |
+| Shift+0 | Housing sum |
