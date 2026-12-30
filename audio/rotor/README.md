@@ -103,3 +103,28 @@ Right-click the master or open POLES. Under Gearbox, change Motor turns to 8 to 
 | Shift+7 | Freewheel and its angle modulation |
 | Shift+8 | Backspin |
 | Shift+9 | Left pickup mix |
+
+## Night Drive
+
+Run `python counterturn.py <plugin-root> <output-directory> --visual` with the combined development build containing rotor and gearbox. Use the same dependencies as Handwheel. [Shader Rite](https://docs.signal-cult.works/video/#ShaderRite), [Shader Rite CV](https://docs.signal-cult.works/video/#ShaderRiteCV), [Format Master](https://docs.signal-cult.works/video/#FormatMaster) and [Monitor](https://docs.signal-cult.works/video/#Monitor) are included in Signal Cult. The shader is embedded. The separate [GLSL source](night-drive.glsl) is for editing.
+
+Press Shift+1 and start RUN. The central red disc follows the master. From the upper left in reading order the smaller discs follow Brake drum, Freewheel, Fixed fifth and Backspin. Each bright pointer follows geared PHASE, the outer arc measures absolute RPM and the trail changes direction with rotation. ENERGY lights the spokes. The chord motors show channel one. The graphic follows the motor signals even when the audio is muted. For a larger view, use the monitor window.
+
+The master sends two INDEX pulses per beat. With 16 TURNS and 1 CYCLE, 188 pulses per minute gives 94 BPM. Try shifting to 12 turns while the motor runs, then back to 16. For a subtle automatic shift, patch the bass PHASE to TURNS and raise its ring to +2%. The other input controls CYCLES. Unplug the CV or center the ring to restore manual control.
+
+Backspin receives one short kick on the eighth bar. SCRATCH sets its contribution to both pickup mixes. At zero its housing can still be heard through BODY, and its rotation still modulates Fixed fifth. RST returns the phrase to the first step.
+
+| Shortcut | Destination |
+|---|---|
+| Shift+1 | Monitor, RUN, RST, BODY, DRY and SCRATCH |
+| Shift+2 | Master shaft and gearbox |
+| Shift+3 | Close voicings |
+| Shift+4 | Rhythm, clutch and direction |
+| Shift+5 | Shader and CV |
+| Shift+6 | Bass |
+| Shift+7 | Freewheel |
+| Shift+8 | Backspin |
+| Shift+9 | Left pickup mix |
+| Shift+0 | Housing sum |
+
+For a custom Shader Rite patch, route the five motors in the order master, bass, Freewheel, Fixed fifth and Backspin. Use P1–5 for PHASE (50% base, +100% Influence), P6–10 for RPM (50%, +50%) and P11–15 for ENERGY (0%, +100%). Place Shader Rite CV directly to the right for P9–16.

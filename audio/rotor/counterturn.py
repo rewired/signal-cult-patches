@@ -6,8 +6,9 @@ from pathlib import Path
 
 root = Path(sys.argv[1]).resolve()
 output = Path(sys.argv[2]).resolve()
-master = "--master" in sys.argv[3:]
-name = "Handwheel" if master else "Counterturn"
+visual = "--visual" in sys.argv[3:]
+master = visual or "--master" in sys.argv[3:]
+name = "Night Drive" if visual else "Handwheel" if master else "Counterturn"
 output.mkdir(parents=True, exist_ok=True)
 version = json.loads((root / "plugin.json").read_bytes())["version"]
 colors = ["#f3374b", "#ffb437", "#00b56e", "#3695ef", "#e548d0", "#343438",
@@ -177,7 +178,11 @@ for i in range(3):
 
 # A 1 ms INDEX pulse alone cannot spin up the brush rotor.
 add(24, "Fundamental", "Gates", 159, 0, 5, "Kick", yellow, {0: log2(.095)})
-wire(*((22, 1) if master else (12, 2)), 24, 1, timing)
+if visual:
+    # Step eight of the slow sequence opens the clutch once per phrase.
+    wire(21, 11, 24, 1, timing)
+else:
+    wire(*((22, 1) if master else (12, 2)), 24, 1, timing)
 add(25, "Fundamental", "Gates", 164, 0, 5, "Hold", yellow, {0: log2(1.52)})
 add(26, "Fundamental", "Unity", 169, 0, 6, "Lift", yellow)
 wire(12, 0, 26, 0, timing)
@@ -262,6 +267,35 @@ if master:
             module["pos"][0] -= 21
         if module["id"] in (70, 71, 72):
             module["pos"][0] -= 21
+if visual:
+    targets.update({1: 80, 5: 81, 0: 72})
+    for module in modules:
+        x, y = module["pos"]
+        if y == 0 and x >= 10:
+            module["pos"][0] += 24 + (10 if x >= 56 else 0)
+        if module["id"] in (61, 62):
+            module["params"][4]["value"] = .21 if module["id"] == 61 else .24
+    data = panel["data"]
+    data["tileInfos"][4] = 162
+    data["tileNames"][4] = "SCRATCH"
+    data["tileOrders"][5] = 4
+    panel["params"].append(dict(id=4, value=.35))
+    for j in range(2):
+        maps[16+j].update(moduleId=61+j, paramId=4, rangeMax=(.21+.03*j)/(.35*2**.5))
+    add(79, "SignalCult", "RotorGearbox", 80, 0, 10, "Clock gear", yellow, [16, 1])
+    add(80, "SignalCult", "Monitor", 10, 0, 24, "Five shafts")
+    add(83, "SignalCult", "FormatMaster", 0, 2, 18, "Frame format")
+    shader = Path(__file__).with_name("night-drive.glsl").read_text("utf8")
+    add(81, "SignalCult", "ShaderRite", 18, 2, 24, "Night Drive", cyan,
+        [.5]*8 + [1.] + [1.]*5 + [.5]*3, dict(name=name, imageCode=shader))
+    add(82, "SignalCult", "ShaderRiteCV", 42, 2, 16, "Speed / energy", cyan,
+        [.5]*2 + [0.]*6 + [.5]*2 + [1.]*5 + [0.])
+    for bank, tap in enumerate([6, 5, 7]):
+        for n, motor in enumerate([2, 40, 41, 42, 43]):
+            k = 5*bank+n
+            wire(motor, tap, 81 if k < 8 else 82, 4+k if k < 8 else k-8, cv)
+    wire(12, 0, 81, 13, timing)
+    wire(81, 0, 80, 0, video)
 add(621, "Stoermelder-P1", "Goto", 7, 0, 3,
     data=dict(panelTheme=-1, ignoreZoom=False, smoothTransition=True, triggerMode=0, centerModule=1,
               jumpPoints=[dict(moduleIds=[targets[i]] if i in targets else [], zoom=float(-.05 if i == 2 else .35))
