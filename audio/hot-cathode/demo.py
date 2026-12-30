@@ -5,7 +5,8 @@ import sys
 from pathlib import Path
 
 root = Path(sys.argv[1]).resolve()
-name = "Hot Cathode - Twin Sweep"
+compare = "--ab" in sys.argv[2:]
+name = "Hot Cathode - Twin Sweep" + (" AB" if compare else "")
 output = root / "build/hot-cathode"
 output.mkdir(parents=True, exist_ok=True)
 version = json.loads((root / "plugin.json").read_bytes())["version"]
@@ -49,20 +50,38 @@ maps = [dict(moduleId=-1, paramId=0, rangeMin=0.0, rangeMax=1.0) for _ in range(
 for slot, param in [(0, 0), (4, 1)]:
     maps[slot].update(moduleId=1, paramId=param)
 maps[1].update(moduleId=1, paramId=9, rangeMin=1.0, rangeMax=0.0)
-add(601, "MindMeldModular", "PatchMaster", 10, 0, 4, params=[0, 0],
+transport = add(601, "MindMeldModular", "PatchMaster", 10, 0, 4, params=[0, 0],
     data=dict(miscSettings=65793, miscSettings2=1,
               tileInfos=[197, 196, 196, 162, 162, 51, 51, 51] + [155] * 8,
               tileNames=["RUN", "RST"] + ["No name"] * 6 + ["PLAY"] + ["No name"] * 7,
               maps=maps, radioLits=[0] * 8, tileOrders=[8, 0, 1] + [-1] * 13,
               tileSettings=[6] * 8 + [0] * 8))
 
+if compare:
+    controls = transport["data"]
+    controls["tileNames"][3] = "A / B"
+    controls["tileOrders"][3] = 3
+    for channel in range(2):
+        maps[12 + channel].update(moduleId=41 + channel, paramId=0)
+    transport["params"].append(dict(id=3, value=0.0))
+
 add(12, "Fundamental", "Unity", 22, 0, 6, "Restart", yellow)
 add(30, "Fundamental", "LFO", 28, 0, 9, "Drive 11s", yellow, {0: 0, 2: -math.log2(11)})
 add(33, "Fundamental", "VCA", 37, 0, 5, "Sweep", yellow, [1, 0])
 add(13, "Fundamental", "VCO", 42, 0, 9, "Sin / Tri", peach)
-add(16, "SignalCult", "HotCathode", 51, 0, 30, "Twin sweep", peach, {0: .34, 6: .49})
-add(9, "Fundamental", "VCA", 81, 0, 5, "Mute", peach, [1, 1])
-out = add(15, "Core", "AudioInterface2", 86, 0, 5, "L + R", peach, [.3])
+if compare:
+    add(16, "SignalCult", "HotCathode", 51, 0, 30, "A - Original", peach,
+        {0: .34, 1: 2.5/3.3, 6: .49, 12: 0})
+    add(17, "SignalCult", "HotCathode", 81, 0, 30, "B - Calibrated", peach,
+        {0: .34, 1: 2.244660519/3.3, 6: .49, 12: 1})
+    for channel in range(2):
+        add(41 + channel, "Fundamental", "Fade", 111 + channel * 3, 0, 3,
+            "LR"[channel], peach, [0, 0], dict(panLaw=0))
+else:
+    add(16, "SignalCult", "HotCathode", 51, 0, 30, "Twin sweep", peach, {0: .34, 6: .49})
+end = 117 if compare else 81
+add(9, "Fundamental", "VCA", end, 0, 5, "Mute", peach, [1, 1])
+out = add(15, "Core", "AudioInterface2", end + 5, 0, 5, "L + R", peach, [.3])
 
 wire(1, 0, 12, 0, timing)
 wire(1, 1, 12, 1, timing)
@@ -70,20 +89,32 @@ wire(12, 0, 30, 2, timing)
 wire(1, 10, 33, 1, timing)
 wire(30, 0, 33, 2, cv)
 wire(33, 0, 16, 0, cv)
+if compare:
+    wire(33, 0, 17, 0, cv)
 for channel in range(2):
     wire(13, channel, 16, 6 + channel, audio)
     wire(1, 10, 9, 1 + channel * 3, timing)
-    wire(16, 7 - channel, 9, 2 + channel * 3, audio)
+    if compare:
+        wire(13, channel, 17, 6 + channel, audio)
+        wire(16, 7 - channel, 41 + channel, 1, audio)
+        wire(17, 7 - channel, 41 + channel, 2, audio)
+        wire(41 + channel, 0, 9, 2 + channel * 3, audio)
+    else:
+        wire(16, 7 - channel, 9, 2 + channel * 3, audio)
     wire(9, channel, 15, channel, audio)
 
 add(620, "Stoermelder-P1", "Glue", 4, 0, 3, data=dict(labels=labels, cableLabels=[], skewLabels=False))
 targets = {1: 601, 6: 16}
+if compare:
+    targets[7] = 17
 add(621, "Stoermelder-P1", "Goto", 7, 0, 3,
     data=dict(panelTheme=-1, ignoreZoom=False, smoothTransition=True, triggerMode=0, centerModule=1,
               jumpPoints=[dict(moduleIds=[targets[i]] if i in targets else [], zoom=float(.55))
                           for i in [*range(1, 10), 0]]))
 
 patch = dict(version="2.6.6", zoom=1.25, gridOffset=[-5.7, -.59], modules=modules, cables=cables)
+if compare:
+    patch.update(zoom=.94, gridOffset=[-4.1, -.95])
 for variant in ["portable", "personal"]:
     if variant == "personal":
         out["data"] = dict(dcFilter=True, audio=dict(driver=6, deviceName="Line (Steinberg UR816C)",

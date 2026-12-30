@@ -16,10 +16,24 @@ SUPPLY at matched output levels. Unplug IN R for a dual mono comparison.
 Use `python demo.py PATH_TO_PLUGIN_CHECKOUT` to build the device-neutral
 and personal versions under `build/hot-cathode`. Share only the portable copy.
 
+## Twin Sweep AB
+
+Add `--ab` to the generator command to create both comparison files.
+RUN and RST operate as above. Turn A / B below RST fully left for
+A - Original or fully right for B - Calibrated. Intermediate positions
+blend the two stereo signals with linked linear crossfaders. Both stages
+remain active. Shift+1 jumps to transport, Shift+6 to A and Shift+7 to B.
+
+Both receive the same sine, triangle and 11-second sweep. Bias starts at
+2.50 V on A and 2.24 V on B. Match BIAS to isolate the circuit change.
+There is no automatic loudness compensation. To compare a particular
+drive setting, set both DRIVE Influence rings to zero and match LEVEL
+by ear. The Circuit menu identifies the transfer used on each panel.
+
 ## Dependencies
 
 - [Signal Cult](https://docs.signal-cult.works/audio/) development build
-- [VCV Free](https://library.vcvrack.com/Fundamental) for Pulses, Unity, LFO, VCA-2 and VCO
+- [VCV Free](https://library.vcvrack.com/Fundamental) for Pulses, Unity, LFO, VCA-2, VCO and [Fade](https://library.vcvrack.com/Fundamental/Fade)
 - [Audio 2](https://library.vcvrack.com/Core/AudioInterface2)
 - [MindMeld PatchMaster](https://library.vcvrack.com/MindMeldModular/PatchMaster)
 - [Stoermelder GLUE](https://library.vcvrack.com/Stoermelder-P1/Glue) and [GOTO](https://library.vcvrack.com/Stoermelder-P1/Goto)
