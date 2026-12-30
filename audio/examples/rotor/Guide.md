@@ -110,7 +110,7 @@ The centered rotor title uses the Signal Cult dark-panel SVG and the lowercase O
 
 
 
-Use the same dependencies as Handwheel. [Shader Rite](https://docs.signal-cult.works/video/#ShaderRite), [Shader Rite CV](https://docs.signal-cult.works/video/#ShaderRiteCV), [Format Master](https://docs.signal-cult.works/video/#FormatMaster) and [Monitor](https://docs.signal-cult.works/video/#Monitor) are included in Signal Cult. The shader is embedded. The separate [GLSL source](night-drive.glsl) is for editing.
+Use the same dependencies as Handwheel. [Shader Rite](https://docs.signal-cult.works/video/#ShaderRite), [Shader Rite CV](https://docs.signal-cult.works/video/#ShaderRiteCV), [Format Master](https://docs.signal-cult.works/video/#FormatMaster) and [Monitor](https://docs.signal-cult.works/video/#Monitor) are included in Signal Cult. The shader is embedded. The separate [GLSL source](https://github.com/rewired/signal-cult-rack/blob/v2.3.0/audio/rotor/night-drive.glsl) is for editing.
 
 Press Shift+1 and start RUN. The central red disc follows the master. From the upper left in reading order the smaller discs follow Brake drum, Freewheel, Fixed fifth and Backspin. Each bright pointer follows geared PHASE, the outer arc measures absolute RPM and the trail changes direction with rotation. ENERGY lights the spokes. All five discs follow the voice selected on each rotor. BARS and WIDTH set the optical pattern, the small inner marks show POLES and the triangle shows receiver ANGLE and GAP. The graphic follows the motor signals even when the audio is muted. For a larger view, use the monitor window.
 
