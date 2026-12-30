@@ -14,7 +14,6 @@ modules, cables, labels = (base[k] for k in ('modules','cables','labels'))
 add, wire, versions = (base[k] for k in ('add','wire','versions'))
 audio, cv, timing, pitch, yellow, peach = (base[k] for k in ('audio','cv','timing','pitch','yellow','peach'))
 versions["NYSTHI"] = "2.4.23"
-versions["HetrickCV"] = "2.5.4"
 removed = {20,21,22,24,25,26,33,621,*range(110,123)}
 modules[:] = [m for m in modules if m['id'] not in removed]
 labels[:] = [l for l in labels if l['moduleId'] not in removed]
@@ -118,12 +117,9 @@ params(602,{1:.81})
 params(40,{2:58,3:29,4:2,5:0,7:90,17:0,12:20})
 params(41,{2:48,3:34,4:2,5:0,7:94,28:3,30:0,31:0,39:.035,12:39,10:63,11:59,9:5})
 params(42,{2:55,3:39,4:2,5:0,7:86,15:.061,37:-.13,12:29,26:0})
-# PHASE wraps through the sine shaper in both directions. ENERGY
-# returns Fine to its base even when braking mid-cycle.
-add(137,"HetrickCV","PhasorToWaveforms",157,2,6,"Sine",yellow)
-add(138,"Fundamental","VCA",163,2,5,"Sway",yellow,[1,1])
-wire(2,6,137,0,cv)
-wire(137,5,138,2,cv)
+# Master gearbox SIN follows the shaft. ENERGY restores tuning at rest.
+add(138,"Fundamental","VCA",157,2,5,"Sway",yellow,[1,1])
+wire(79,1,138,2,cv)
 wire(2,7,138,1,cv)
 wire(138,0,42,1,cv)
 params(43,{1:0,2:65,3:28,4:1,5:0,7:94,8:1,9:7,10:51,11:43,12:53,
