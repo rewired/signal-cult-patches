@@ -127,7 +127,7 @@ Backspin receives one short kick on the eighth bar. SCRATCH sets its contributio
 | Shift+9 | Left pickup mix |
 | Shift+0 | Housing sum |
 
-Each motor has its own gearbox. Leave the four audio gearboxes at 1:128 to keep the original geared motion. Connect each VIS output to [VCV Split](https://library.vcvrack.com/Fundamental/Split) and its first eight outputs to one bank. Set every base to 0% and Influence to +100%. Use Shader Rite for the master and four adjacent Shader Rite CV expanders for bass, Freewheel, Fixed fifth and Backspin in that order. Each bank carries eight unipolar signals at 0–10 V. Choose the same VOICE on rotor that you want to see in the monitor.
+Each motor has its own gearbox. Leave the four audio gearboxes at 1:128 to keep the original geared motion. Connect each VIS output directly to the first CV input of one bank. Use a build with polyphonic Shader Rite banks. An individual row cable overrides that one channel. Set every base to 0% and Influence to +100%. Use Shader Rite for the master and four adjacent Shader Rite CV expanders for bass, Freewheel, Fixed fifth and Backspin in that order. Each bank carries eight unipolar signals at 0–10 V. Choose the same VOICE on rotor that you want to see in the monitor.
 
 | Channel | Value | Scale |
 |---|---|---|
@@ -141,3 +141,24 @@ Each motor has its own gearbox. Leave the four audio gearboxes at 1:128 to keep 
 | 8 | Poles | 10 V for 64 |
 
 Try changing the master from 2 to 6 bars. The red disc should show six sectors. Narrow WIDTH, then move ANGLE to turn the sensor without shifting the pattern. VIS follows CV changes as well.
+
+## Countershaft
+
+Generate the performance version with `python counterturn.py <plugin-root> <output-directory> --show`. It uses the five direct VIS connections from Night Drive VIS. Start RUN at low volume. RST brings the master and the sequencers back to their opening position. DRUMS controls the percussion bus independently of DRY, BODY and SCRATCH.
+
+The eight bars start at 108 BPM. Each master INDEX pulse plays an eighth. Bars 4, 7 and 8 request reverse on the master, bass and two chord motors. [Bogaudio CMP](https://library.vcvrack.com/Bogaudio/Bogaudio-Cmp) compares measured RPM to zero. [8vert](https://library.vcvrack.com/Fundamental/8vert) sends 2 V in reverse and zero otherwise to the direction input of the [Count Modula gate sequencer](https://library.vcvrack.com/CountModula/GateSequencer16b). Its 16 steps run backwards while RPM is negative. The chords still advance and the percussion envelopes play normally.
+
+The kick uses [VCO](https://library.vcvrack.com/Fundamental/VCO) with pitch decay. [Noise](https://library.vcvrack.com/Fundamental/Noise) and [VCF](https://library.vcvrack.com/Fundamental/VCF) supply the snare and hat. The master commutator adds a fourth hit. Two [Delays](https://library.vcvrack.com/Fundamental/Delay) spread the kit across the stereo field. The monitor shows signed shaft RPM and optical bars for each motor. BPM is calculated from master speed for the supplied 1:16 gearing with two pulses per beat. If you change the ratio, adjust the divisor in the shader.
+
+| Shortcut | Destination |
+|---|---|
+| Shift+1 | Monitor and transport |
+| Shift+2 | Reversible drum pattern |
+| Shift+3 | Drum envelopes |
+| Shift+4 | Drum mixer and delays |
+| Shift+5 | Shader and CV banks |
+| Shift+6 | Master shaft and gearbox |
+| Shift+7 | Chords |
+| Shift+8 | Bass rotor |
+| Shift+9 | Pickup mix |
+| Shift+0 | Housing sum |

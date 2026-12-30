@@ -6,9 +6,10 @@ from pathlib import Path
 
 root = Path(sys.argv[1]).resolve()
 output = Path(sys.argv[2]).resolve()
-visual = "--visual" in sys.argv[3:]
+show = "--show" in sys.argv[3:]
+visual = show or "--visual" in sys.argv[3:]
 master = visual or "--master" in sys.argv[3:]
-name = "Night Drive VIS" if visual else "Handwheel" if master else "Counterturn"
+name = "Countershaft" if show else "Night Drive VIS" if visual else "Handwheel" if master else "Counterturn"
 output.mkdir(parents=True, exist_ok=True)
 version = json.loads((root / "plugin.json").read_bytes())["version"]
 colors = ["#f3374b", "#ffb437", "#00b56e", "#3695ef", "#e548d0", "#343438",
@@ -66,6 +67,12 @@ chords = [
 bass = [38, 34, 33, 31, 31, 34, 40, 33]
 answer = [76, 77, 72, 74, 69, 72, 70, 67]
 
+if show:
+    chords = [(53, 60, 64), (53, 57, 64), (55, 60, 63), (55, 58, 62),
+              (53, 57, 60), (52, 55, 60), (53, 58, 62), (52, 55, 61)]
+    bass = [38, 34, 36, 31, 33, 36, 34, 33]
+    answer = [69, 72, 70, 67, 65, 64, 62, 61]
+
 # PatchMaster controls the summed housings independently of both pickup mixes.
 for slot, title, value, targets in [
     (2, "BODY", .10, [(72, 0, 1.)]),
@@ -87,10 +94,10 @@ if master:
         force = 700 * .60 * (1 - .18 * speed / 125)
         return log2((speed + 125 / force) * 2 / 261.625565)
 
-    lo, initial, hi = map(tempo_pitch, [48, 94, 180])
+    lo, initial, hi = map(tempo_pitch, [48, 108 if show else 94, 180])
     controls = [
         ("TEMPO", 0, (initial-lo)/(hi-lo), (lo+5)/10, (hi+5)/10),
-        ("INERTIA", 3, .56, 0., 1.),
+        ("INERTIA", 3, .26 if show else .56, 0., 1.),
         ("BRAKE", 6, 0., 0., .45),
         ("LOAD", 5, 0., 0., .45),
     ]
@@ -105,7 +112,7 @@ if master:
     add(602, "MindMeldModular", "PatchMaster", 14, 0, 4,
         params=[v[2] for v in controls], data=knobs)
     add(2, "SignalCult", "Rotor", 26, 0, 30, "Master shaft", peach,
-        {0: initial, 2: 60, 3: 56, 4: 0, 5: 0, 6: 0, 8: 0, 9: 12, 13: 0,
+        {0: initial, 2: 60, 3: 26 if show else 56, 4: 0, 5: 0, 6: 0, 8: 0, 9: 12, 13: 0,
          28: 0, 30: 0, 31: 1, 34: 2, 41: 16, 42: 1})
     wire(1, 10, 2, 15, timing)
     wire(12, 0, 2, 16, timing)
@@ -160,7 +167,7 @@ if master:
         [0, 0, 0, 0, 10, 10, 10, 0]], 4)
     sequence(20, 89, "Close voicings", [volts(row) for row in zip(*chords)], 22)
     sequence(21, 111, "Bass / reply / glint", [
-        volts(bass), volts(answer), [1, 4, 3, 5, 2, 3, 6, 8]], 22)
+        volts(bass), volts(answer), [0, 0, 0, 10, 0, 0, 10, 10] if show else [1, 4, 3, 5, 2, 3, 6, 8]], 22)
 else:
     sequence(20, 88, "B - voicings", [volts(row) for row in zip(*chords)], 3)
     sequence(21, 110, "B - bass / reply / A", [
@@ -224,7 +231,11 @@ for i, voice in enumerate(voices):
     wire(12, 0, mid, 16, timing)
 wire(22, 2, 40, 3, cv)
 if master:
-    wire(21, 3, 43, 20, cv)
+    if show:
+        for motor in [2, 40, 41, 42]:
+            wire(21, 3, motor, 17, timing)
+    else:
+        wire(21, 3, 43, 20, cv)
     wire(2, 6, 41, 21, cv)
 else:
     wire(40, 6, 41, 21, cv)
@@ -301,12 +312,53 @@ if visual:
         if n:
             add(bank, "SignalCult", "ShaderRiteCV", 26+16*n, 2, 16,
                 role+" disc", cyan, [0.]*8 + [1.]*8)
-        add(100+n, "Fundamental", "Split", 106+5*n, 2, 5, role, yellow)
-        wire(79 if not n else 89+n, 0, 100+n, 0, cv)
-        for k in range(8):
-            wire(100+n, k, bank, k if n else 4+k, cv)
+        wire(79 if not n else 89+n, 0, bank, 0 if n else 4, cv)
     wire(12, 0, 81, 13, timing)
     wire(81, 0, 80, 0, video)
+if show:
+    versions.update({"CountModula": "2.6.0", "Bogaudio": "2.6.47"})
+    targets.update({2: 110, 3: 115, 4: 120, 6: 2, 7: 20, 8: 40})
+    # Two bars per revolution of the drum sequence. Actual shaft sign
+    # determines the direction of the next clock step, including coast.
+    hits = [[0, 3, 4, 7, 8, 11, 13], [2, 6, 10, 14],
+            [1, 3, 5, 7, 9, 10, 11, 13, 15], [5, 12, 15]]
+    add(110, "CountModula", "GateSequencer16b", 106, 2, 50, "Two bars / shaft direction", yellow,
+        {16*i+step: 1 for i, row in enumerate(hits) for step in row})
+    add(111, "Bogaudio", "Bogaudio-Cmp", 156, 2, 6, "RPM sign", yellow, {3: 0})
+    add(112, "Fundamental", "8vert", 162, 2, 8, "Reverse CV", yellow, [.20, .24])
+    wire(2, 5, 111, 0, cv)
+    wire(111, 1, 112, 0, timing)
+    wire(112, 0, 110, 4, cv)
+    wire(1, 10, 110, 0, timing)
+    wire(4, 0, 110, 1, timing)
+    wire(12, 0, 110, 2, timing)
+    # Independent percussive envelopes. Clock edges open the attack,
+    # then the release time shapes the tail.
+    for j, (role, release) in enumerate([("Kick decay", .54), ("Snare tail", .48),
+                                          ("Hat decay", .36), ("Rim decay", .42)]):
+        add(115+j, "Fundamental", "ADSR", 170+j*9, 2, 9, role, yellow,
+            [0., .3, .8, release])
+        wire(110, j+12, 115+j, 4, timing)
+    add(113, "Fundamental", "VCO", 106, 3, 9, "Sub punch", peach, {2: -29, 4: .26})
+    wire(115, 0, 113, 1, cv)
+    add(114, "Fundamental", "Noise", 115, 3, 3, "N", peach)
+    add(119, "Fundamental", "VCF", 118, 3, 7, "Snare", peach, {0: .71, 2: .4, 4: .26})
+    wire(114, 0, 119, 3, audio)
+    add(120, "Fundamental", "VCMixer", 125, 3, 9, "Iron kit", peach, [.85, .89, .64, .37, .43])
+    for j, (src, port) in enumerate([(113, 0), (119, 0), (114, 3), (2, 2)]):
+        wire(src, port, 120, j+1, audio)
+        wire(115+j, 0, 120, j+5, cv)
+    for j in range(2):
+        add(121+j, "Fundamental", "Delay", 134+9*j, 3, 9, ["Steel left", "Steel right"][j],
+            peach, [.61 if not j else .65, .34, .39, .14])
+        wire(120, 0, 121+j, 4, audio)
+        wire(121+j, 0, 73+j, 2, audio)
+    # Make the rhythm bus directly playable alongside the drive.
+    knobs["tileInfos"][4] = 162
+    knobs["tileNames"][4] = "DRUMS"
+    knobs["tileOrders"][5] = 4
+    knobs["maps"][16].update(moduleId=120, paramId=0, rangeMax=.65)
+    next(m for m in modules if m["id"] == 602)["params"].append(dict(id=4, value=.85/1.3))
 add(621, "Stoermelder-P1", "Goto", 7, 0, 3,
     data=dict(panelTheme=-1, ignoreZoom=False, smoothTransition=True, triggerMode=0, centerModule=1,
               jumpPoints=[dict(moduleIds=[targets[i]] if i in targets else [], zoom=float(-.05 if i == 2 else .35))

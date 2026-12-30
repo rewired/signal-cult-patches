@@ -54,6 +54,51 @@ vec3 wheel(vec3 bg, vec2 p, float radius, int id, vec3 tint) {
     c += tint * 1.5 * disc(length(p-.689*vec2(sin(turn*phase),cos(turn*phase))),.04,aa);
     return c;
 }
+
+// Small fixed-width readout. Each glyph fits exactly in a float mantissa.
+float pixel(vec2 u,float bits) {
+    if (u.x<0. || u.x>=3. || u.y<0. || u.y>=5.) return 0.;
+    return mod(floor(bits / exp2(3.*floor(u.y)+2.-floor(u.x))),2.);
+}
+float digit(float n) {
+    if(n<0.5) return 31599.;
+    if(n<1.5) return 11415.;
+    if(n<2.5) return 29671.;
+    if(n<3.5) return 29647.;
+    if(n<4.5) return 23497.;
+    if(n<5.5) return 31183.;
+    if(n<6.5) return 31215.;
+    if(n<7.5) return 29257.;
+    if(n<8.5) return 31727.;
+    if(n<9.5) return 31695.;
+    return 0.;
+}
+float logo(vec2 u) { return pixel(u-vec2(0.0,0.),428.0) + pixel(u-vec2(4.0,0.),495.0) + pixel(u-vec2(8.0,0.),12067.0) + pixel(u-vec2(12.0,0.),495.0) + pixel(u-vec2(16.0,0.),428.0); }
+float rateUnit(vec2 u) { return pixel(u-vec2(0.0,0.),27629.0) + pixel(u-vec2(4.0,0.),31716.0) + pixel(u-vec2(8.0,0.),24557.0); }
+float beatUnit(vec2 u) { return pixel(u-vec2(0.0,0.),27566.0) + pixel(u-vec2(4.0,0.),31716.0) + pixel(u-vec2(8.0,0.),24557.0); }
+float forwardTag(vec2 u) { return pixel(u-vec2(0.0,0.),31204.0) + pixel(u-vec2(4.0,0.),23549.0) + pixel(u-vec2(8.0,0.),27502.0); }
+float reverseTag(vec2 u) { return pixel(u-vec2(0.0,0.),27629.0) + pixel(u-vec2(4.0,0.),31207.0) + pixel(u-vec2(8.0,0.),23402.0); }
+float stopTag(vec2 u) { return pixel(u-vec2(0.0,0.),31183.0) + pixel(u-vec2(4.0,0.),29842.0) + pixel(u-vec2(8.0,0.),31599.0) + pixel(u-vec2(12.0,0.),31716.0); }
+float barsTag(vec2 u) { return pixel(u-vec2(0.0,0.),27566.0) + pixel(u-vec2(4.0,0.),11245.0) + pixel(u-vec2(8.0,0.),27629.0) + pixel(u-vec2(12.0,0.),31183.0); }
+float minusTag(vec2 u) { return pixel(u-vec2(0.0,0.),448.0); }
+float plusTag(vec2 u) { return pixel(u-vec2(0.0,0.),1488.0); }
+
+float number(vec2 u, float value, float count) {
+    if (u.x<0. || u.x>=4.*count || u.y<0. || u.y>=5.) return 0.;
+    float place = count-1.-floor(u.x*.25);
+    float n = floor(floor(abs(value)+.5)/pow(10.,place));
+    if(n<1. && place>0.) return 0.;
+    return pixel(vec2(mod(u.x,4.),u.y),digit(mod(n,10.)));
+}
+vec3 readout(vec2 u, int k, vec3 tint) {
+    float rpm = (iParam[k+1]-.5)*15000.;
+    float mark = rpm<-.5 ? minusTag(u) : plusTag(u);
+    vec3 label = vec3(.54,.67,.71);
+    return tint*(mark + number(u-vec2(4.,0.),rpm,4.)) +
+           label*rateUnit(u-vec2(22.,0.)) +
+           tint*number(u-vec2(37.,0.),64.*iParam[k+3],2.) +
+           label*barsTag(u-vec2(47.,0.));
+}
 void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     vec2 p = (fragCoord-.5*iResolution.xy)/iResolution.y;
     p *= max(1.0,1.64*iResolution.y/iResolution.x);
@@ -61,12 +106,28 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     vec2 grid = abs(fract(p*24.0+.5)-.5);
     c += vec3(.045,.065,.078)*disc(length(grid),.026,.018);
     vec2 q = abs(p);
-    float rail = abs(q.y-.452*q.x);
-    c += vec3(.16,.19,.21)*disc(rail,.001,.002)*disc(q.x,.57,.002);
-    vec3 copper = vec3(1.,.51,.27), jade = vec3(.09,.91,.77);
-    c = wheel(c,p,.337,0,vec3(1.,.18,.24));
+    c += vec3(.16,.19,.21)*disc(abs(q.y-.414*q.x),.001,.002)*disc(q.x,.57,.002);
+    vec3 copper = vec3(1.,.51,.27), jade = vec3(.09,.91,.77), red = vec3(1.,.22,.25);
+    c = wheel(c,p,.297,0,red);
     int side = p.x < 0.0 ? 0 : 1;
     int row = p.y > 0.0 ? 0 : 2;
-    c = wheel(c,p-sign(p)*vec2(.558,.252),.214,1+side+row,row==side*2?copper:jade);
+    int id = 1+side+row;
+    vec3 accent = row==side*2?copper:jade;
+    vec2 local = p-vec2(side==0?-.568:.568,row==0?.255:-.182);
+    c = wheel(c,local,.17,id,accent);
+    if(abs(local.y+.225)<.02 && abs(local.x)<.22)
+        c += readout(vec2(local.x,local.y+.225)/.0064+vec2(31.,2.5),id*8,accent);
+    if(abs(p.y+.365)<.022)
+        c += readout(vec2(p.x,p.y+.365)/.007+vec2(31.,2.5),0,red);
+    if(abs(p.y-.419)<.04)
+        c += vec3(.87,.94,.93)*logo(vec2(p.x,p.y-.419)/.014+vec2(9.5,2.5));
+    float rpm = (iParam[1]-.5)*15000.;
+    // At 1:16 with eighth-note clocking each quarter spans 32 shaft turns.
+    if(abs(p.y+.439)<.032) {
+        vec2 u = vec2(p.x,p.y+.439)/.009+vec2(21.,2.5);
+        c += vec3(.88,.96,.96)*(number(u,abs(rpm)/32.,3.)+beatUnit(u-vec2(14.,0.)));
+        u.x -= 30.;
+        c += red*(abs(rpm)<.5 ? stopTag(u) : rpm<0. ? reverseTag(u) : forwardTag(u));
+    }
     fragColor = vec4(c,1.);
 }
