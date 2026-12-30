@@ -42,6 +42,16 @@ blend both. Adjust LEVEL to match loudness if needed. The GLUE labels
 describe the initial patch. Right-click a module and choose Tube type
 to change it independently of the label.
 
+## ECC83 Grid AB
+
+Run the same generator with `--grid`. Shift+1 centres RUN, RST and
+A / B. Press RUN and turn A / B fully left for the original ECC83
+(Shift+6) or fully right for the coupled model (Shift+7, initially
+selected). Both use the same Sin / Tri pair, 11 s DRIVE sweep,
+250 V, −1.30 V and 100 kΩ. Seed 0 keeps the two model B sections
+matched. Watch their grid outputs near the top of the sweep.
+RST restarts the modulation. Stop RUN before saving.
+
 ## Dependencies
 
 - [Signal Cult](https://docs.signal-cult.works/audio/) development build

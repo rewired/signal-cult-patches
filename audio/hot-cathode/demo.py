@@ -1,13 +1,16 @@
-"""Build a stereo 6P1 listening patch with a slow drive sweep."""
+"""Build a stereo Hot Cathode listening patch with a slow drive sweep."""
 import json
 import math
 import sys
 from pathlib import Path
 
 root = Path(sys.argv[1]).resolve()
-types = "--tubes" in sys.argv[2:]
+grid = "--grid" in sys.argv[2:]
+types = grid or "--tubes" in sys.argv[2:]
 compare = "--ab" in sys.argv[2:] or types
 name = "Hot Cathode - Twin Sweep" + (" - 6P1 vs ECC83" if types else " AB" if compare else "")
+if grid:
+    name = "Hot Cathode - ECC83 Grid AB"
 output = root / "build/hot-cathode"
 output.mkdir(parents=True, exist_ok=True)
 version = json.loads((root / "plugin.json").read_bytes())["version"]
@@ -71,11 +74,15 @@ add(30, "Fundamental", "LFO", 28, 0, 9, "Drive 11s", yellow, {0: 0, 2: -math.log
 add(33, "Fundamental", "VCA", 37, 0, 5, "Sweep", yellow, [1, 0])
 add(13, "Fundamental", "VCO", 42, 0, 9, "Sin / Tri", peach)
 if compare:
-    if types:
+    if grid:
+        for i, label in enumerate(["A - Original", "B - Coupled"]):
+            add(16 + i, "SignalCult", "HotCathode", 51 + 30*i, 0, 30, label, peach,
+                {0: .34, 1: .675, 2: 1, 3: 2/3, 6: .49, 12: 1, 13: 1, 14: i, 15: 0})
+    elif types:
         add(16, "SignalCult", "HotCathode", 51, 0, 30, "A - 6P1", peach,
             {0: .34, 1: 2.244660519/3.3, 6: .49, 12: 1, 13: 0})
         add(17, "SignalCult", "HotCathode", 81, 0, 30, "B - ECC83", peach,
-            {0: .34, 1: .675, 2: 1, 3: 2/3, 6: .49, 12: 1, 13: 1})
+            {0: .34, 1: .675, 2: 1, 3: 2/3, 6: .49, 12: 1, 13: 1, 14: 0})
     else:
         add(16, "SignalCult", "HotCathode", 51, 0, 30, "A - Original", peach,
             {0: .34, 1: 2.5/3.3, 6: .49, 12: 0})
