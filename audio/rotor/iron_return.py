@@ -293,7 +293,7 @@ for variant in ['personal','portable']:
     write_loop(wav)
     if variant=='personal' and len(original_args)>3:
         wav=Path(original_args[3])/wav.name
-    deck['data']['m_original_file_name']=str(wav.resolve())
+    deck['data']['m_original_file_name']=wav.name if variant=='portable' else str(wav.resolve())
     if variant=='portable':
         ms[15].pop('data',None)
     patch=dict(version="2.6.6",zoom=.5,gridOffset=[-5.,-4.],modules=modules,cables=cables)
