@@ -117,7 +117,7 @@ params(2,{3:81})
 params(602,{1:.81})
 params(40,{2:58,3:29,4:2,5:0,7:90,17:0,12:20})
 params(41,{2:48,3:34,4:2,5:0,7:94,28:3,30:0,31:0,39:.035,12:39,10:63,11:59,9:5})
-params(42,{2:55,3:39,4:2,5:0,7:86,15:.061,37:-.13,12:29,26:0})
+params(42,{2:55,3:39,4:2,5:0,7:86,15:.18,37:-.13,12:29,26:0})
 # Voices 1–3 and 4–6 share the score but follow SIN and COS respectively.
 add(138,"Fundamental","VCA",157,2,5,"Sway",yellow,[1,1])
 add(139,"Fundamental","Merge",162,2,5,"L/R CV",yellow)
@@ -147,7 +147,7 @@ for mid,gate,env in [(31,5,[.145,.43,.68,.38]),(32,1,[.19,.47,.52,.45])]:
 add(131,"Fundamental","ADSR",202,1,9,"Chord tail",yellow,[.37,.51,.51,.58])
 wire(130,9,131,4,timing)
 for i in range(2):
-    params(61+i,{1:.94,2:.72,3:.36,4:[.21,.24][i]})
+    params(61+i,{1:.94,2:.72,3:.46,4:[.21,.24][i]})
     for j,(s,port,env) in enumerate([(40,4,31),(51,0,32),((52,141)[i],0,131),(43,4,136)]):
         wire(s,port,61+i,j+1,audio)
         wire(env,0,61+i,j+5,cv)
@@ -162,14 +162,26 @@ deck = add(134,"NYSTHI","Simpliciter",106,2,22,"Shaft-driven drums",peach,
            m_cv_can_be_negative=True,m_slices=1,m_curr_slice=1,slice_start=0,slice_end=196000))
 wire(12,0,134,5,timing)
 wire(2,5,134,24,cv)
-# Override only the master's P8 with the real sampler ramp.
+# Individual jacks override the corresponding lanes in the VIS cable.
 wire(134,5,81,11,cv)
+params(85,{6:.5,7:.5})
+for side in range(2):
+    wire(138,side,85,6+side,cv)
+role(85,"Chord + L/R sway",16)
 role(81,"Drum position",24)
 image=ms[81]['data']
 image['name']="Iron Return"
+needles=Path(__file__).with_name('afterglow.glsl').read_text('utf8')
 image['imageCode']=image['imageCode'].replace(
+    'float gap = iParam[k+6];','float gap = id==3 ? (1.2-.5)/4.5 : iParam[k+6];').replace(
     'float poles = floor(iParam[k+7]*64.0+.5);',
-    'float poles = id==0 ? 2. : floor(iParam[k+7]*64.0+.5);').replace(
+    'float poles = id==0 ? 2. : id==3 ? 8. : floor(iParam[k+7]*64.0+.5);').replace(
+    'void mainImage(',needles+'\nvoid mainImage(').replace(
+    '    c = wheel(c,local,.17,id,accent);',"""    c = wheel(c,local,.17,id,accent);
+    if (id==3 && abs(local.x)<.212 && abs(local.y)<.18) {
+        c = swayHand(c,local/.17,-1.,iParam[30],vec3(.21,.80,1.));
+        c = swayHand(c,local/.17, 1.,iParam[31],vec3(1.,.34,.66));
+    }""").replace(
     '    fragColor = vec4(c,1.);', """
     // P8 measures the drum loop, including coasting and backwards travel.
     float x = p.x/.60+.5;
