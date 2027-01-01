@@ -995,7 +995,7 @@
     },
     {
       "id": 23,
-      "model": "AnalogScope",
+      "model": "AS-01",
       "plugin": "SignalCult",
       "version": "2.3.3",
       "params": [

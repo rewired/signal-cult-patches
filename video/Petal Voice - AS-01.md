@@ -1,8 +1,8 @@
-# Petal Voice — Analog Scope
+# Petal Voice — AS-01
 
 [Signal Cult for VCV Rack](https://docs.signal-cult.works/)
 
-Start at low volume. Use a combined Signal Cult build with Analog Scope. Select a stereo device in [Audio 2](https://library.vcvrack.com/Core/AudioInterface2) if necessary. Press **RUN** beside Live phosphor to animate a six-petal flower and hear the same X and Y coordinates in stereo. **RST** restarts the motion, both LFOs and scan phase and clears the previous trace. Stop to mute the output and return to the original outline after the trail fades.
+Start at low volume. Use a combined Signal Cult build with AS-01. Select a stereo device in [Audio 2](https://library.vcvrack.com/Core/AudioInterface2) if necessary. Press **RUN** beside Live phosphor to animate a six-petal flower and hear the same X and Y coordinates in stereo. **RST** restarts the motion, both LFOs and scan phase and clears the previous trace. Stop to mute the output and return to the original outline after the trail fades.
 
 ## Try the phosphor
 
