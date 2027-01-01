@@ -1,8 +1,8 @@
 {
   "version": "2.6.6",
-  "zoom": 1.0,
+  "zoom": 0.9,
   "gridOffset": [
-    -3.0,
+    -2.0,
     -0.24
   ],
   "modules": [
@@ -64,7 +64,7 @@
             "zoom": 0.0
           },
           {
-            "moduleId": -1,
+            "moduleId": 25,
             "zoom": -0.15
           },
           {
@@ -336,6 +336,34 @@
             "text": "Mint to ice",
             "font": 0,
             "color": "#7afcff",
+            "fontColor": "#121216"
+          },
+          {
+            "moduleId": 25,
+            "x": 30.5,
+            "y": 1.0,
+            "width": 74.0,
+            "size": 10.0,
+            "angle": 0.0,
+            "skew": 0.0,
+            "opacity": 1.0,
+            "text": "Grid sweep",
+            "font": 0,
+            "color": "#ffd788",
+            "fontColor": "#121216"
+          },
+          {
+            "moduleId": 26,
+            "x": 4.5,
+            "y": 1.0,
+            "width": 36.0,
+            "size": 10.0,
+            "angle": 0.0,
+            "skew": 0.0,
+            "opacity": 1.0,
+            "text": "Step",
+            "font": 0,
+            "color": "#ffd788",
             "fontColor": "#121216"
           }
         ],
@@ -663,7 +691,7 @@
         ]
       },
       "pos": [
-        34,
+        46,
         0
       ]
     },
@@ -930,7 +958,7 @@
         }
       ],
       "pos": [
-        62,
+        74,
         0
       ]
     },
@@ -950,7 +978,7 @@
         }
       ],
       "pos": [
-        75,
+        87,
         0
       ]
     },
@@ -970,7 +998,7 @@
         }
       ],
       "pos": [
-        78,
+        90,
         0
       ]
     },
@@ -989,7 +1017,7 @@
         "dcFilter": true
       },
       "pos": [
-        81,
+        93,
         0
       ]
     },
@@ -1025,7 +1053,7 @@
         },
         {
           "id": 16,
-          "value": 2.0
+          "value": 0.0
         },
         {
           "id": 17,
@@ -1042,10 +1070,18 @@
         {
           "id": 20,
           "value": 5811090.0
+        },
+        {
+          "id": 24,
+          "value": 1.0
+        },
+        {
+          "id": 25,
+          "value": 1.0
         }
       ],
       "pos": [
-        10,
+        22,
         0
       ]
     },
@@ -1056,7 +1092,51 @@
       "version": "2.3.3",
       "params": [],
       "pos": [
-        38,
+        50,
+        0
+      ]
+    },
+    {
+      "id": 25,
+      "model": "LFO",
+      "plugin": "Fundamental",
+      "version": "2.6.4",
+      "params": [
+        {
+          "id": 0,
+          "value": 1.0
+        },
+        {
+          "id": 1,
+          "value": 0.0
+        },
+        {
+          "id": 2,
+          "value": -3.0
+        }
+      ],
+      "pos": [
+        10,
+        0
+      ]
+    },
+    {
+      "id": 26,
+      "model": "VCA-1",
+      "plugin": "Fundamental",
+      "version": "2.6.4",
+      "params": [
+        {
+          "id": 0,
+          "value": 1.0
+        },
+        {
+          "id": 1,
+          "value": 1.0
+        }
+      ],
+      "pos": [
+        19,
         0
       ]
     }
@@ -1269,6 +1349,38 @@
       "inputModuleId": 24,
       "inputId": 0,
       "color": "#e548d0"
+    },
+    {
+      "id": 126,
+      "outputModuleId": 4,
+      "outputId": 2,
+      "inputModuleId": 25,
+      "inputId": 2,
+      "color": "#3695ef"
+    },
+    {
+      "id": 127,
+      "outputModuleId": 2,
+      "outputId": 1,
+      "inputModuleId": 26,
+      "inputId": 0,
+      "color": "#3695ef"
+    },
+    {
+      "id": 128,
+      "outputModuleId": 25,
+      "outputId": 1,
+      "inputModuleId": 26,
+      "inputId": 1,
+      "color": "#00b56e"
+    },
+    {
+      "id": 129,
+      "outputModuleId": 26,
+      "outputId": 0,
+      "inputModuleId": 23,
+      "inputId": 13,
+      "color": "#00b56e"
     }
   ]
 }

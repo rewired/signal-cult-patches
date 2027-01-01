@@ -2,12 +2,25 @@
 
 [Signal Cult for VCV Rack](https://docs.signal-cult.works/)
 
-Start at low volume. Use a combined Signal Cult build with AS-01. Select a stereo device in [Audio 2](https://library.vcvrack.com/Core/AudioInterface2) if necessary. Press **RUN** beside Live phosphor to animate a six-petal flower and hear the same X and Y coordinates in stereo. **RST** restarts the motion, both LFOs and scan phase and clears the previous trace. Stop to mute the output and return to the original outline after the trail fades.
+Start at low volume. Use a combined Signal Cult build with AS-01. Select a stereo device in [Audio 2](https://library.vcvrack.com/Core/AudioInterface2) if necessary. Press **RUN** beside Live phosphor to animate a six-petal flower and hear the same X and Y coordinates in stereo. **RST** restarts the motion, all three LFOs and scan phase and clears the previous trace. Stop to mute the output and return to the original outline after the trail fades.
+
+## Sweep the graticules
+
+**Grid sweep** sends a unipolar 0–10 V triangle through **Step** to the selector above the AS-01 preview. One cycle takes eight seconds. RUN opens Step and RST restarts the triangle. With Skip Off enabled, watch Classic → Dotted → XY → Polar and back. The phosphor continues fading across switches. The GRID knob still adjusts brightness.
+
+Press **Shift+5**. The selector shows the active graticule. Open it or drag the center of the adjacent knob to set the base. Drag its outer ring for signed CV influence. Set Influence to zero for manual selection. The patch starts with the base at Off and Influence at +100%. Toggle Skip Off to Include Off to add a grid-free interval.
+
+| Range | Off | Classic | Dotted | XY | Polar |
+| --- | --- | --- | --- | --- | --- |
+| Include Off | 0–2 V | 2–4 V | 4–6 V | 6–8 V | 8–10 V |
+| Skip Off | — | 0–2.5 V | 2.5–5 V | 5–7.5 V | 7.5–10 V |
+
+The table assumes the initial base and influence. Each boundary has a ±30 mV hysteresis band at full influence. For the reverse sweep, choose Polar as the base and −100% influence. Skip Off applies only when patched with nonzero influence.
 
 ## Try the phosphor
 
-1. **Shift+5** centers Mint to ice. The upper left selector below the knobs switches between Off, Classic, Dotted, XY and Polar. The adjacent selector switches between Single and Two colors. Off removes only the scale.
-2. Select Polar. Turn DECAY up to 0.6 s. The moving mint trace leaves an ice-blue trail. DECAY is the time to about 37% intensity, adjustable from 0 to 3 s. Try Single to keep the beam tint throughout the fade.
+1. **Shift+5** centers Mint to ice. Use Single or Two colors to the right of Skip Off.
+2. Set graticule Influence to zero and choose Polar. Turn DECAY up to 0.6 s. The moving mint trace leaves an ice-blue trail. DECAY is the time to about 37% intensity, adjustable from 0 to 3 s. Try Single to keep the beam tint throughout the fade.
 3. Open Beam, Trail or Grid using the palette menus. Choose a preset or enter a six-digit RGB hex value. Try an amber beam and a red trail. The Grid knob changes the brightness of the stationary marks.
 4. Press **Shift+1**. Open Live phosphor in a larger window to inspect the graduation marks. The reference [Scope](https://library.vcvrack.com/Fundamental/Scope) has a different screen aspect and may stretch the figure.
 
@@ -24,6 +37,7 @@ The VIDEO output includes the scale. TRACE carries the colored trail alone. GRID
 | Shortcut | Destination |
 | --- | --- |
 | Shift+1 | Live phosphor beside RUN and RST |
+| Shift+2 | Grid sweep |
 | Shift+5 | Mint to ice |
 | Shift+6 | Petal drift |
 | Shift+7 | Petal voice |
