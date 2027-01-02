@@ -8,6 +8,21 @@ Load either study with the band-limited Afterform prototype. Select your stereo 
 
 **Opal** starts with an open C add9 voicing without a third. Halo and Air sweep the number of cycles captured at B. Their harmonics move in steps while the notes stay put. Prism blends in a saw that slips against the reference. The longer, brighter Silver room carries those changes into the next chord.
 
+## Ember Ghosts
+
+[Open Ember Ghosts](Afterform%20-%20Ember%20Ghosts.vcv) in the prototype with the four ghost knobs. Use the Ember shortcuts below. The score and sources match Ember. Hearth, Smoke and Glow modulate all four ghost controls. Felt (Shift+7) leaves them unpatched for direct comparison. Start playback, wait eight seconds, then turn Felt's GHOST down to zero and back to 58%.
+
+- **GHOST** blends the current wave with up to three past shapes. At 0% the original signal passes unchanged. The history fills even when the mix is dry. While it fills, unavailable shapes fade in as they arrive.
+- **AGE** selects the first shape from 50 ms to 3 s ago. The other shapes are twice and three times as old.
+- **DECAY** sets the half-life of the relative weights from 0 to 6 s. At zero only the first shape contributes. With AGE and DECAY both at one second, the weights are 4, 2 and 1.
+- **DRIFT** moves the past shapes in phase against each other. At zero their phase origins align.
+
+Drag the centre for the base and the ring for signed CV Influence. When GHOST is active the grey trace shows the historical wave and the bright trace shows the mix. FREEZE pauses history and phase drift. History starts fresh on reload. CYC A and CYC B still set the capture lengths.
+
+The three shapes share the current oscillator pitch. Connect up to 16 pitch channels to 1V/OCT for separately band-limited playback of one evolving wave. The history and timbre controls are shared across channels. A, B and SUB remain dry.
+
+Run `python pads.py --ghosts Ember` to regenerate the variation.
+
 ## Listen inside a chord
 
 1. Jump to Drift with Shift+2. Set LENGTH to 1 on tracks 1–4 and leave 5–8 running. Rewind and start. The same voicing now returns on every bar.

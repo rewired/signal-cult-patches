@@ -1,4 +1,4 @@
-"""Generate two four-part Afterform pad studies from the existing transport."""
+"""Generate four-part Afterform pad studies from the existing transport."""
 import argparse
 import json
 from copy import deepcopy
@@ -7,9 +7,14 @@ from pathlib import Path
 here = Path(__file__).resolve().parent
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('name', choices=['Ember', 'Opal'])
+parser.add_argument('--ghosts', action='store_true', help='Add historical waves to Ember')
 parser.add_argument('personal', type=Path, nargs='?')
 args = parser.parse_args()
 opal = args.name == 'Opal'
+if args.ghosts:
+    if opal:
+        parser.error('--ghosts is an Ember variation')
+    args.name = 'Ember Ghosts'
 patch = json.loads((here / 'Afterform - Molt Magnetic.vcv').read_bytes())
 src = {m['id']: m for m in patch['modules']}
 mods = {i: src[i] for i in [8200, 620, 621, 601, 1]}
@@ -18,7 +23,7 @@ red, yellow, green, blue = mods[8200]['data']['cableColors'][:4]
 labels = mods[620]['data']['labels']
 template = labels[0]
 labels.clear()
-mods[601]['data']['tileNames'][8] = args.name.upper()
+mods[601]['data']['tileNames'][8] = 'GHOST' if args.ghosts else args.name.upper()
 score = mods[1]
 
 
@@ -95,6 +100,17 @@ for j, voice in enumerate([30, 31, 36, 37]):
         wire(50+(j+2)%4, 0, voice, 10, green)
     if not opal and j == 2:
         values[1] = 2
+    if args.ghosts:
+        # Keep Felt static as a reference. Use adjacent colour envelopes on the other parts.
+        wet, age, half_life, drift = [
+            (.31, .75, 1.6, .28), (.58, 1.23, 3.2, .56),
+            (.55, 1.80, 4.1, .61), (.63, 2.45, 4.8, .70)
+        ][j]
+        values.update({29: wet, 30: (age-.05)/2.95, 31: half_life/6, 32: drift})
+        if j != 1:
+            for k, depth in enumerate([.24, .09 if j == 0 else -.12, .18, .22]):
+                values[33+k] = depth
+                wire(50+(j+k+1)%4, 0, voice, 21+k, green)
     add(voice, 30, x+9, y, name+'   /   '+['root', 'inner left', 'inner right', 'crown'][j], 42, values)
     wire(10, [0, 1, 0, 1][j], voice, 0)
     wire(10, 3, voice, 1)
