@@ -23,6 +23,14 @@ The three shapes share the current oscillator pitch. Connect up to 16 pitch chan
 
 Run `python pads.py --ghosts Ember` to regenerate the variation.
 
+## Softer high notes
+
+[Ember Soft](Afterform%20-%20Ember%20Soft.vcv) and [Ember Ghosts Soft](Afterform%20-%20Ember%20Ghosts%20Soft.vcv) use the same shortcuts and dependencies as their originals. Both soften a narrow tone that follows the chords around 1.6–2 kHz.
+
+Jump to **Smoke** with Shift+8. Its B input captures two reference cycles of a source near the third harmonic. That puts a strong sixth harmonic in the table. The Soft versions start BLEND at 1.5% with +18% Influence. Increase the outer ring to bring the overtone back as the colour envelope rises. The original settings are 4% and +86%. The other three voices and the room keep their original settings.
+
+Regenerate with `python pads.py --soft Ember` or `python pads.py --soft --ghosts Ember`.
+
 ## Listen inside a chord
 
 1. Jump to Drift with Shift+2. Set LENGTH to 1 on tracks 1–4 and leave 5–8 running. Rewind and start. The same voicing now returns on every bar.

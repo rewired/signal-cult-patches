@@ -8,6 +8,7 @@ here = Path(__file__).resolve().parent
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('name', choices=['Ember', 'Opal'])
 parser.add_argument('--ghosts', action='store_true', help='Add historical waves to Ember')
+parser.add_argument('--soft', action='store_true', help="Limit the sixth harmonic in Ember's Smoke voice")
 parser.add_argument('personal', type=Path, nargs='?')
 args = parser.parse_args()
 opal = args.name == 'Opal'
@@ -15,6 +16,10 @@ if args.ghosts:
     if opal:
         parser.error('--ghosts is an Ember variation')
     args.name = 'Ember Ghosts'
+if args.soft:
+    if opal:
+        parser.error('--soft is an Ember variation')
+    args.name += ' Soft'
 patch = json.loads((here / 'Afterform - Molt Magnetic.vcv').read_bytes())
 src = {m['id']: m for m in patch['modules']}
 mods = {i: src[i] for i in [8200, 620, 621, 601, 1]}
@@ -23,7 +28,10 @@ red, yellow, green, blue = mods[8200]['data']['cableColors'][:4]
 labels = mods[620]['data']['labels']
 template = labels[0]
 labels.clear()
-mods[601]['data']['tileNames'][8] = 'GHOST' if args.ghosts else args.name.upper()
+tile = 'GHOST' if args.ghosts else args.name.upper()
+if args.soft:
+    tile = 'G SOFT' if args.ghosts else 'SOFT'
+mods[601]['data']['tileNames'][8] = tile
 score = mods[1]
 
 
@@ -100,6 +108,10 @@ for j, voice in enumerate([30, 31, 36, 37]):
         wire(50+(j+2)%4, 0, voice, 10, green)
     if not opal and j == 2:
         values[1] = 2
+        if args.soft:
+            # Two cycles of the third partial put B at six times the played pitch.
+            # Keep its motion without letting it take over from the fundamental.
+            values.update({2: .015, 14: .18})
     if args.ghosts:
         # Keep Felt static as a reference. Use adjacent colour envelopes on the other parts.
         wet, age, half_life, drift = [
