@@ -26,4 +26,19 @@ Use the Afterform prototype. Select stereo outputs in **L + R**, start at a low 
 
 Requires Signal Cult with Afterform, Drift, DV Kick, DV Snare, DV Hats and Tension, Rack Core Audio 2, [VCO](https://library.vcvrack.com/Fundamental/VCO), [ADSR](https://library.vcvrack.com/Fundamental/ADSR), [VCA-2](https://library.vcvrack.com/Fundamental/VCA), [VCA Mix](https://library.vcvrack.com/Fundamental/VCMixer), [PatchMaster](https://library.vcvrack.com/MindMeldModular/PatchMaster), [Inklen Cable Colour Key](https://library.vcvrack.com/Inklen-CableColourKey/CableColourKey), [GLUE](https://library.vcvrack.com/Stoermelder-P1/Glue) and [GOTO](https://library.vcvrack.com/Stoermelder-P1/Goto).
 
-Run `python molt.py` beside the original Skin and Bone patch to regenerate Molt. An optional output path outside the repository creates a fresh personal copy.
+## Molt Magnetic
+
+[Open Molt Magnetic](Afterform%20-%20Molt%20Magnetic.vcv) with the Afterform prototype that includes **DRIVE MODEL** beside **RECORDING**. The shortcuts and dependencies above also apply here. Skin (Shift+6) starts on Tape with 8% IMPACT. Bone (Shift+7) starts on Hybrid with 5% IMPACT.
+
+The model shapes the wave as it is written, before the spring responds. Try switching Bone between Original and Hybrid while the drums play. Watch OUT as the accents change. Set effective DRIVE to zero to bypass the shaping. If CV is connected, set its Influence to zero for this check. Changes crossfade over 16 ms. Release FREEZE to hear changes to a frozen wave.
+
+| Model | What changes |
+| --- | --- |
+| Original | Retains the first prototype's saturation and is the default for older patches. |
+| Tape | Each point in the wave retains a magnetic history. Raise MEMORY to slow the response. |
+| Iron | A transformer core model shapes the wave according to magnetic flux and loss. |
+| WDF | A wave digital filter models diode clipping. |
+| WDF + ADAA | Reduces aliasing at the diode stage. High pitches can still alias during playback. |
+| Hybrid | Runs Tape, Iron and WDF + ADAA in sequence. |
+
+Run `python molt.py` beside the original Skin and Bone patch to regenerate Molt or `python molt.py --magnetic` for Molt Magnetic. An optional output path outside the repository creates a fresh personal copy.

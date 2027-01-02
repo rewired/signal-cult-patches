@@ -1,7 +1,7 @@
 """Molt, a long-note variation of Skin and Bone. Reuse its transport and drum score."""
 from pathlib import Path
 import json
-import sys
+import argparse
 
 here = Path(__file__).resolve().parent
 patch = json.loads((here / 'Afterform - Skin and Bone.vcv').read_bytes())
@@ -98,13 +98,23 @@ for a,p,b,jacks in [
         wire(a,p,b,jack,green)
 
 patch.update(zoom=-1.52,gridOffset=[-3.0,-.18])
+parser=argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--magnetic',action='store_true',help='Use Tape and Hybrid write models')
+parser.add_argument('personal',nargs='?',type=Path)
+args=parser.parse_args()
 dest=here/'Afterform - Molt.vcv'
-if len(sys.argv)>1:
-    dest=Path(sys.argv[1]).resolve()
+if args.magnetic:
+    dest=here/'Afterform - Molt Magnetic.vcv'
+    for mid,model in [(30,1),(31,5)]:
+        mods[mid]['params'].append(dict(id=28,value=float(model)))
+    label(30,'Skin   /   tape sweep')
+    label(31,'Bone   /   hybrid ink')
+if args.personal:
+    dest=args.personal.resolve()
     if here.parents[2] in dest.parents:
         raise ValueError('Personal patches belong outside the repository')
     dest.parent.mkdir(parents=True,exist_ok=True)
     mods[8]['data']=dict(dcFilter=True,audio=dict(driver=6,deviceName='Line (Steinberg UR816C)',
         sampleRate=48000.0,blockSize=256,inputOffset=0,outputOffset=0))
-with dest.open('xb' if len(sys.argv)>1 else 'wb') as f:
+with dest.open('xb' if args.personal else 'wb') as f:
     f.write((json.dumps(patch,indent=2,ensure_ascii=False)+'\n').encode())
