@@ -1,0 +1,27 @@
+# Afterform — Molt
+
+[Signal Cult for VCV Rack](https://docs.signal-cult.works/) · [Open Molt](Afterform%20-%20Molt.vcv) · [Original study](skin-and-bone.md)
+
+Use the Afterform prototype. Select stereo outputs in **L + R**, start at a low volume and press **RUN** in MOLT. Stop with the same button and tap **RST** to rewind Drift. The free-running source oscillators keep their phase and the spring can ring out.
+
+| Shortcut | Destination |
+| --- | --- |
+| Shift+1 | MOLT transport |
+| Shift+2 | Broken pulse, 116 BPM |
+| Shift+3 | Wire crack and drum voices |
+| Shift+4 | Break bus |
+| Shift+6 | Skin, moving seam |
+| Shift+7 | Bone, drum memory |
+| Shift+8 | Steel chamber |
+| Shift+9 | Stereo sums |
+| Shift+0 | Seam sweep |
+
+**Skin** uses the square output of Reference to clock both capture channels. One captures the matching sine, the other captures Slip saw, just over an octave higher. Watch its discontinuities drift across the window. Seam sweep opens BLEND while increasing CYC B from one to five periods and reducing TENSION and DIFFUSE. Bass hold shapes the volume separately. The snare hits EXCITE.
+
+**Bone** records Break bus into A between consecutive sixteenth-note triggers from track 6. The bass audio goes into B, clocked by its own EOC. In ACCUMULATE, each new frame blends with the stored wave. Track 8 triggers Ink swell in a five-step pattern at two steps per beat. The swell brings the drum imprint forward, reduces TENSION and shortens the memory. Seven velocity values on track 6 change DRIVE and RETURN independently of that swell.
+
+**Try it.** Turn down channels 1 and 4 on both sums to silence the direct drums and spring. Leave Break bus up so it still feeds Bone. Unplug both yellow pitch cables. Listen to the moving harmonics on fixed pitches. Toggle FREEZE on each voice in turn, then release it. Reload without saving to restore the full arrangement.
+
+Requires Signal Cult with Afterform, Drift, DV Kick, DV Snare, DV Hats and Tension, Rack Core Audio 2, [VCO](https://library.vcvrack.com/Fundamental/VCO), [ADSR](https://library.vcvrack.com/Fundamental/ADSR), [VCA-2](https://library.vcvrack.com/Fundamental/VCA), [VCA Mix](https://library.vcvrack.com/Fundamental/VCMixer), [PatchMaster](https://library.vcvrack.com/MindMeldModular/PatchMaster), [Inklen Cable Colour Key](https://library.vcvrack.com/Inklen-CableColourKey/CableColourKey), [GLUE](https://library.vcvrack.com/Stoermelder-P1/Glue) and [GOTO](https://library.vcvrack.com/Stoermelder-P1/Goto).
+
+Run `python molt.py` beside the original Skin and Bone patch to regenerate Molt. An optional output path outside the repository creates a fresh personal copy.
